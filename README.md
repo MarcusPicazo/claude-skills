@@ -15,8 +15,17 @@ build the same kind of project again — with the same quality — for anyone.
 | [`landing-cinematica`](landing-cinematica/) | Scroll-driven animated landing pages in two styles: **product / startup** and **cinematic walkthrough**. | Developers, designers and studios building launch pages, product pages or visual storytelling for a place or project. |
 | [`experiencia-3d-educativa`](experiencia-3d-educativa/) | Turns a class topic into an interactive 3D web experience with a quiz. | Teachers and developers creating science, geography or astronomy activities for students. |
 
-<!-- DEMO GIF: landing-cinematica → add it here, e.g. docs/demo-landing-cinematica.gif -->
-<!-- DEMO GIF: experiencia-3d-educativa → add it here, e.g. docs/demo-experiencia-3d-educativa.gif -->
+### `landing-cinematica`
+
+![Scrolling through a cinematic landing page for Faro Azul, a fictional seaside boutique hotel: the background frames crossfade and zoom while the text stops pass by (Arrival, Rooms, Pool, Restaurant) and it ends on a pinned booking stop with a form.](docs/demos/landing-cinematica.gif)
+
+### `experiencia-3d-educativa`
+
+![3D explorer of the inner solar system: the model is dragged to turn it, Earth is tapped and its info panel opens with data and source, then a quiz question is answered by tapping Mercury on the model.](docs/demos/experiencia-3d-educativa.gif)
+
+The examples in [`examples/`](examples/) were built with these skills, following each `SKILL.md`:
+[`examples/landing-cinematica/`](examples/landing-cinematica/) and
+[`examples/experiencia-3d-educativa/`](examples/experiencia-3d-educativa/). Open their `index.html` directly in the browser.
 
 > The skills are written in Spanish. Claude understands them and can build the result in
 > any language you ask for.
@@ -120,8 +129,17 @@ cualquier persona.
 | [`landing-cinematica`](landing-cinematica/) | Landings animadas por scroll en dos estilos: **producto / startup** y **recorrido cinematográfico**. | Desarrolladores, diseñadores y estudios que hacen páginas de lanzamiento, de producto o storytelling visual de un lugar o proyecto. |
 | [`experiencia-3d-educativa`](experiencia-3d-educativa/) | Convierte un tema de clase en una experiencia web 3D interactiva con quiz. | Docentes y desarrolladores que crean actividades de ciencias, geografía o astronomía para alumnos. |
 
-<!-- GIF DE DEMOSTRACIÓN: landing-cinematica → agregarlo aquí, p. ej. docs/demo-landing-cinematica.gif -->
-<!-- GIF DE DEMOSTRACIÓN: experiencia-3d-educativa → agregarlo aquí, p. ej. docs/demo-experiencia-3d-educativa.gif -->
+### `landing-cinematica`
+
+![Recorrido con scroll por la landing cinematográfica de Faro Azul, un hotel boutique ficticio frente al mar: los fotogramas del fondo se funden y se acercan mientras pasan las paradas de texto (llegada, habitaciones, alberca, restaurante) y termina en la parada fijada de reserva con su formulario.](docs/demos/landing-cinematica.gif)
+
+### `experiencia-3d-educativa`
+
+![Explorador 3D del sistema solar interior: se arrastra el modelo para girarlo, se toca la Tierra y se abre su panel con datos y fuente, y luego se responde una pregunta del quiz tocando Mercurio en el modelo.](docs/demos/experiencia-3d-educativa.gif)
+
+Los ejemplos de [`examples/`](examples/) se generaron con estas skills, siguiendo cada `SKILL.md`:
+[`examples/landing-cinematica/`](examples/landing-cinematica/) y
+[`examples/experiencia-3d-educativa/`](examples/experiencia-3d-educativa/). Abre su `index.html` directo en el navegador.
 
 ## Instalación
 
