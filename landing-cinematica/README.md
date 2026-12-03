@@ -13,6 +13,10 @@ Lenis, in two styles:
 
 No build step required (static HTML templates); the same structure works with Astro, Next or Vite.
 
+![Demo: scrolling through the Faro Azul example, a fictional seaside hotel. Background frames crossfade and zoom while the text stops pass by, ending on a pinned booking stop with a form.](../docs/demos/landing-cinematica.gif)
+
+Example built with this skill: [`examples/landing-cinematica/`](../examples/landing-cinematica/).
+
 ## What Claude will ask you
 
 1. **Style** (it recommends one for your case).
@@ -79,6 +83,10 @@ ScrollTrigger y Lenis, en dos estilos:
   físicos: inmobiliarias, hoteles, restaurantes, museos, destinos.
 
 Sin build (plantillas HTML estáticas); la misma estructura sirve con Astro, Next o Vite.
+
+![Demostración: recorrido con scroll por el ejemplo de Faro Azul, un hotel ficticio frente al mar. Los fotogramas del fondo se funden y se acercan mientras pasan las paradas de texto, y termina en la parada fijada de reserva con su formulario.](../docs/demos/landing-cinematica.gif)
+
+Ejemplo hecho con esta skill: [`examples/landing-cinematica/`](../examples/landing-cinematica/).
 
 ## Qué te va a preguntar Claude
 

@@ -11,6 +11,10 @@ Pages as is.
 
 The included template is an example: the layers of the Earth.
 
+![Demo: the inner solar system example. The model is dragged to turn it, Earth is tapped and its info panel opens with data and source, then a quiz question is answered by tapping Mercury on the model.](../docs/demos/experiencia-3d-educativa.gif)
+
+Example built with this skill: [`examples/experiencia-3d-educativa/`](../examples/experiencia-3d-educativa/).
+
 ## What Claude will ask you
 
 1. **Topic** and the model that represents it.
@@ -76,6 +80,10 @@ tableta, con teclado y lector de pantalla, y sigue funcionando (botones, panel y
 el CDN o WebGL. Se publica tal cual en GitHub Pages.
 
 La plantilla incluida es un ejemplo: las capas de la Tierra.
+
+![Demostración: el ejemplo del sistema solar interior. Se arrastra el modelo para girarlo, se toca la Tierra y se abre su panel con datos y fuente, y luego se responde una pregunta del quiz tocando Mercurio en el modelo.](../docs/demos/experiencia-3d-educativa.gif)
+
+Ejemplo hecho con esta skill: [`examples/experiencia-3d-educativa/`](../examples/experiencia-3d-educativa/).
 
 ## Qué te va a preguntar Claude
 
