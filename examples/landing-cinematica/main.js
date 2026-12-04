@@ -33,7 +33,7 @@
           const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
           if (!res.ok) throw new Error(res.statusText);
         }
-        say(endpoint ? form.dataset.msgOk : `${form.dataset.msgOk} (Demo: nothing was sent.)`, true);
+        say(endpoint ? form.dataset.msgOk : `${form.dataset.msgOk} ${form.dataset.msgDemo || ''}`.trim(), true);
         form.reset();
       } catch { say(form.dataset.msgError, false); }
       button.disabled = false;
@@ -68,6 +68,7 @@
   gsap.registerPlugin(ScrollTrigger);
   const clamp01 = gsap.utils.clamp(0, 1);
   const band = (p, a, b) => clamp01((p - a) / (b - a));
+  const smooth = (t) => t * t * (3 - 2 * t);
 
   // ---------- Lenis (un solo reloj: gsap.ticker) ----------
   let lenis = null;
@@ -121,6 +122,8 @@
     const links = [...stage.querySelectorAll('[data-goto]')];
     const fill = stage.querySelector('[data-rail-fill]');
     const hint = stage.querySelector('[data-hint]');
+    const closeVeil = stage.querySelector('[data-close-veil]');
+    const bodies = stops.map((s) => s.querySelector('.stop__body'));
     const last = stops.length - 1;
 
     const marks = stops.map((s) => ScrollTrigger.create({ trigger: s, start: 'top top' }));
@@ -153,14 +156,23 @@
       const y = self.scroll();
       w = piecewise(y, [...marks.map((m, i) => ({ y: m.start, v: i })), { y: self.end, v: stops.length }]);
       const at = Math.min(w, last);
-      setCurrent(Math.round(at));
+      // La parada siguiente toma el relevo tras 30 % del desplazamiento: el texto que sale se
+      // desvanece cuando aún está en la mitad baja y nunca llega a cruzarse con el header.
+      setCurrent(Math.min(last, Math.floor(at + 0.7)));
       if (fill) fill.style.transform = `scaleY(${last ? at / last : 1})`;
       if (hint) hint.style.opacity = String(clamp01(1 - w * 4));
 
+      // Fundido + acercamiento lento: el fotograma i aparece entre i − 0.7 e i − 0.1 (con
+      // suavizado) y se acerca 10 % desde que empieza a verse hasta que lo cubre el siguiente.
       frames.forEach((f, i) => {
-        f.style.opacity = String(i === 0 ? 1 : clamp01((w - i + 0.5) / 0.5));
-        if (!reduceMotion) f.style.transform = `scale(${1 + 0.06 * clamp01(w - i)})`;
+        f.style.opacity = String(i === 0 ? 1 : smooth(clamp01((w - i + 0.7) / 0.6)));
+        if (!reduceMotion) f.style.transform = `scale(${1 + 0.1 * clamp01((w - i + 0.7) / 1.7)})`;
       });
+      // Texto que sale: se apaga ligado al scroll (entre 5 % y 30 % del tramo), a cualquier
+      // velocidad; así nunca sube hasta cruzarse con el header. La entrada la hace el CSS.
+      bodies.forEach((b, i) => { if (b && i < last) b.style.opacity = String(1 - smooth(clamp01((w - i - 0.05) / 0.25))); });
+      // Cierre: el escenario se oscurece al entrar a la última parada (reserva).
+      if (closeVeil) closeVeil.style.opacity = String(smooth(clamp01((w - last + 0.15) / 0.45)));
 
       if (!clips.length) return;
       active = Math.min(clips.length - 1, Math.floor(w));
@@ -233,12 +245,12 @@
         const s = document.createElement('span');
         s.textContent = word; s.setAttribute('aria-hidden', 'true');
         s.style.display = 'inline-block';
-        s.style.opacity = '0'; s.style.transform = 'translateY(12px)'; // estado inicial YA: sin destello
+        s.style.opacity = '0'; s.style.transform = 'translateY(0.35em)'; // estado inicial YA: sin destello
         words.push(s);
         return i < arr.length - 1 ? [s, document.createTextNode(' ')] : [s];
       }));
     }
-    if (!reduceMotion) steps.forEach(({ el }) => gsap.set(el, { autoAlpha: 0, y: 12 }));
+    if (!reduceMotion) steps.forEach(({ el }) => gsap.set(el, { autoAlpha: 0, y: 18 }));
 
     ScrollTrigger.create({
       trigger: section, start: 'top top', end: 'bottom bottom', scrub: true,
@@ -246,14 +258,15 @@
         if (fillEl) fillEl.style.width = `${p * 100}%`;
         if (reduceMotion) return;
         words.forEach((wEl, i) => {
-          const t = band(p, (i / words.length) * 0.25, ((i + 1) / words.length) * 0.25);
+          // Palabras que se encadenan (cada una empieza antes de que termine la anterior).
+          const t = smooth(band(p, (i / words.length) * 0.18, (i / words.length) * 0.18 + 0.1));
           wEl.style.opacity = String(t);
-          wEl.style.transform = `translateY(${(1 - t) * 12}px)`;
+          wEl.style.transform = `translateY(${(1 - t) * 0.35}em)`;
         });
-        if (body) body.style.transform = `translateY(${-40 * clamp01(p / 0.75)}px)`;
+        if (body) body.style.transform = `translateY(${-24 * clamp01(p / 0.7)}px)`;
         steps.forEach(({ el, a, b }) => {
-          const t = band(p, a, b);
-          gsap.set(el, { autoAlpha: t, y: (1 - t) * 12 });
+          const t = smooth(band(p, a, b));
+          gsap.set(el, { autoAlpha: t, y: (1 - t) * 18 });
         });
       },
     });

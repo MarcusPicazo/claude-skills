@@ -5,7 +5,7 @@
 A 3D explorer of the **Sun, Mercury, Venus, Earth and Mars** for 6th-grade students (ages 11–12),
 in English, built with the [`experiencia-3d-educativa`](../../experiencia-3d-educativa/) skill.
 
-![The inner solar system example: the model is dragged to turn it, Earth is tapped and its info panel opens with data and source, then a quiz question is answered by tapping Mercury on the model.](../../docs/demos/experiencia-3d-educativa.gif)
+![3D explorer of the inner solar system: the camera glides in over a starfield to the glowing Sun and the planets with their orbits; the time slider is dragged to one year and the planets go around leaving trails; Earth is tapped, the camera flies to it and its info panel opens with data and source; then a quiz question is answered by tapping Mercury on the model.](../../docs/demos/experiencia-3d-educativa.gif)
 
 **Open it:** double-click `index.html` (no build, no server needed). Three.js 0.160.0 loads from a
 pinned CDN, so the 3D part needs internet; without it the buttons, panels, time control and quiz
@@ -27,6 +27,13 @@ multiple choice, slider); planet sizes and orbit distances to scale with each ot
 drawn much bigger and the Sun not to scale (said on screen); circular orbits and example positions;
 light comes from the Sun, so the lit side of each planet faces it; procedural textures with no
 invented geography (Earth shows ocean and clouds only); US number format.
+
+**Visuals (all drawn by code, no downloaded images):** planet textures from seeded fractal noise
+(Mercury's craters, Venus's cloud bands, Earth's ocean with a separate cloud layer that turns, Mars's
+dark regions and polar caps); a soft additive glow around the Sun; a seeded starfield (1,200 stars on
+phones, 2,600 on desktop); brighter orbits, the chosen body's orbit in its own color and a fading
+trail behind each planet that shows which way it goes; the camera glides in on load and moves in arcs
+between views. With reduced motion there is no glide, spin or pulse.
 
 ---
 
@@ -58,3 +65,11 @@ cuerpos dibujados mucho más grandes y el Sol fuera de escala (se dice en pantal
 circulares y posiciones de ejemplo; la luz sale del Sol, así que el lado iluminado de cada planeta lo
 mira; texturas procedurales sin geografía inventada (la Tierra solo muestra océano y nubes); formato
 de números de EE. UU.
+
+**Visuales (todo dibujado con código, sin imágenes descargadas):** texturas de los planetas con ruido
+fractal con semilla (cráteres de Mercurio, bandas de nubes de Venus, océano de la Tierra con una capa
+de nubes aparte que gira, zonas oscuras y casquetes de Marte); un brillo suave alrededor del Sol;
+fondo de estrellas con semilla (1,200 en celular, 2,600 en escritorio); órbitas más visibles, la del
+cuerpo elegido en su color y una estela que se desvanece detrás de cada planeta y muestra hacia dónde
+avanza; la cámara llega con un vuelo al cargar y se mueve en arcos entre vistas. Con movimiento
+reducido no hay vuelo, giro ni pulso.

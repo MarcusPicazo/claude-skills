@@ -25,7 +25,7 @@ abajo y **enlista al final cada decisión que tomaste** para que el usuario las 
 | Backend del formulario | Modo demo (`data-endpoint=""`): valida y muestra éxito sin enviar; se declara en la entrega. |
 | Dirección, horarios, precios, regiones, cifras | `[PENDIENTE: …]` visible en el texto, nunca inventados. |
 | Enlace de mapa sin dirección | Búsqueda de la ciudad en Google Maps + `[PENDIENTE: dirección]` en el botón. |
-| Imágenes | `scripts/placeholders.py` (genera webp + jpg a 1920 y 960 px). |
+| Imágenes | `scripts/placeholders.py` (genera webp + jpg a 1920 y 960 px) **solo para maquetar**: llevan la etiqueta "PLACEHOLDER" visible y nunca se entregan (ver §2, error 31). |
 
 ### Proyecto ficticio o demo
 
@@ -87,10 +87,16 @@ Qué trae cada plantilla (adapta, no tienes que usar todo):
 
 Herramientas en `scripts/`:
 - `placeholders.py <carpeta> "Nombre 1" "Nombre 2" …` — fotogramas de placeholder 16:9 con
-  el sujeto a la derecha (lado opuesto al texto), en webp + jpg, 1920 y 960 px.
-- `verificar.cjs <url> [--libs DIR] [--reduced] [--nojs]` — Playwright: baja y sube a 1440 y
-  375 px, reporta consola, peticiones fallidas, desborde horizontal y si llegó/regresó, y
-  guarda capturas. **Revisa las capturas**: el script no ve problemas de diseño.
+  el sujeto a la derecha (lado opuesto al texto), en webp + jpg, 1920 y 960 px. **Solo para
+  maquetar**: llevan "PLACEHOLDER" escrito en la imagen, una marca en sus metadatos EXIF y
+  dejan `PLACEHOLDERS.txt` con la lista de archivos que hay que reemplazar.
+- `verificar.cjs <url> [--libs DIR] [--reduced] [--nojs] [--borrador]` — Playwright: baja y
+  sube a 1440 y 375 px, reporta consola, peticiones fallidas, desborde horizontal y si
+  llegó/regresó, y guarda capturas. También marca ✗ si la página carga imágenes de
+  `placeholders.py` o muestra texto de relleno ("PLACEHOLDER", lorem ipsum) y lista los
+  `[PENDIENTE]` visibles. `--borrador` convierte lo de los placeholders en aviso mientras
+  se maqueta; **la verificación final va sin `--borrador`**. **Revisa las capturas**: el
+  script no ve problemas de diseño.
 
 Antes de tareas grandes da un plan corto. Al terminar cada paso, di cómo verificarlo.
 
@@ -329,6 +335,15 @@ Cada uno se encontró en producción. Revísalos antes de entregar.
 29. Texto ilegible sobre la foto: siempre velo degradado + comprobar contraste en el
     fotograma más claro del video, no solo en el primero.
 30. Botones muertos (`href="#"`) al entregar: lista explícita de enlaces pendientes.
+31. **Placeholders en la entrega**: las imágenes de `placeholders.py` llevan "PLACEHOLDER N:
+    nombre" escrito y se colaron así en un demo publicado (y en su GIF). Antes de entregar:
+    reemplaza cada archivo de `PLACEHOLDERS.txt`, borra ese archivo, quita las reglas CSS
+    `.frame--ph` que ya no se usen y corre `verificar.cjs` **sin** `--borrador`. Si el usuario
+    no tiene material todavía, entrega diciendo en la primera línea que las imágenes son de
+    relleno y enlista los archivos que faltan; nunca grabes un GIF o captura de portafolio con ellas.
+32. **Textos de ejemplo en campos y pie**: `placeholder="tu@correo.com"`, "Images are
+    placeholders", "Lorem ipsum". En un demo usa etiquetas visibles y deja el pie con
+    "Proyecto ficticio de demostración", sin explicar el relleno.
 
 ## 3. Flujo de trabajo recomendado
 
@@ -353,8 +368,10 @@ Cada uno se encontró en producción. Revísalos antes de entregar.
 - [ ] Recargar a media página: vuelve arriba.
 - [ ] Lighthouse móvil: LCP < 2.5 s, CLS < 0.1; contraste AA.
 - [ ] Ningún botón muerto, ningún texto de ejemplo, ninguna cifra inventada.
+- [ ] Ninguna imagen de `placeholders.py` ni `PLACEHOLDERS.txt` (o, si no hay material, dicho
+      en la primera línea de la entrega con la lista de archivos que faltan).
 - [ ] Consola sin errores ni advertencias de ScrollTrigger.
-- [ ] `node scripts/verificar.cjs <url>` sin ✗ (y con `--reduced`, `--nojs`); capturas revisadas.
+- [ ] `node scripts/verificar.cjs <url>` sin ✗ y **sin `--borrador`** (y con `--reduced`, `--nojs`); capturas revisadas.
 - [ ] Sin GSAP (CDN bloqueado): menú móvil y formulario siguen funcionando.
 
 Entrega siempre: cómo correrlo localmente, qué archivos de medios faltan (nombre, medida,
