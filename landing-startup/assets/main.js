@@ -383,8 +383,10 @@
   if (failed) {
     const tl = gsap.timeline({ scrollTrigger: { trigger: failed, start: 'top bottom-=40', end: 'top 45%', scrub: .6 } });
     tl.fromTo($('.failed__text', failed), { x: -30, opacity: 0 }, { x: 0, opacity: 1, ease: 'none' }, 0);
-    tl.fromTo($$('.bar__fill', failed), { scaleY: 0 }, { scaleY: 1, stagger: .12, ease: 'none' }, .1);
-    tl.fromTo($$('.bar__val', failed), { opacity: 0 }, { opacity: 1, stagger: .12, ease: 'none' }, .3);
+    // Las barras son opcionales (sin estudio citado se borran): solo se animan si existen.
+    const fills = $$('.bar__fill', failed), vals = $$('.bar__val', failed);
+    if (fills.length) tl.fromTo(fills, { scaleY: 0 }, { scaleY: 1, stagger: .12, ease: 'none' }, .1);
+    if (vals.length) tl.fromTo(vals, { opacity: 0 }, { opacity: 1, stagger: .12, ease: 'none' }, .3);
   }
 
   // Filas de tecnología: número → icono → título → texto
