@@ -395,8 +395,9 @@ async function init3D() {
   renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); sin3D('contexto WebGL perdido'); });
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--color-fondo').trim());
-  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.1, 100);
+  scene.background = crearFondo(THREE, getComputedStyle(document.documentElement).getPropertyValue('--color-fondo').trim());
+  scene.add(crearEstrellas(THREE, tactil ? 1200 : 2600)); // ≤ 5 000 puntos en celular
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.1, 200);
 
   // La luz sale del Sol (está dentro del modelo, ver construirModelo): el lado iluminado de cada
   // planeta mira al Sol, no a la cámara. Luz ambiente baja para que el lado de noche se intuya.
@@ -405,13 +406,13 @@ async function init3D() {
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
+  controls.dampingFactor = 0.06;
   controls.enablePan = false;
   controls.minDistance = 1.2;
   controls.maxDistance = 7;
   controls.rotateSpeed = tactil ? 0.7 : 1;
 
-  const modelo = construirModelo(THREE, { segmentos: tactil ? 48 : 64 });
+  const modelo = construirModelo(THREE, { segmentos: tactil ? 48 : 64, texturaAncho: tactil ? 512 : 1024 });
   const { grupo, clicables, radio: radioModelo = 1, medidas, orientar, acercamiento = {}, centroDe } = modelo;
   scene.add(grupo);
 
@@ -527,12 +528,19 @@ async function init3D() {
   }
 
   // --- Transición de cámara (sin librerías) ---
+  // Se interpola en coordenadas esféricas alrededor del punto que mira: la cámara describe un
+  // arco (no atraviesa el sistema en línea recta) y la distancia cambia en escala logarítmica,
+  // así acercarse y alejarse se sienten igual de suaves.
   let anim = null;
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  // Mueve la cámara y el punto que mira (controls.target): acercarse a un planeta lo centra.
-  function moverCamara(destino, objetivo = new THREE.Vector3(), ms = 900) {
+  const esferica = new THREE.Spherical();
+  function moverCamara(destino, objetivo = new THREE.Vector3(), ms = 1400) {
     if (reduceMotion) { camera.position.copy(destino); controls.target.copy(objetivo); controls.update(); return; }
-    anim = { desde: camera.position.clone(), hasta: destino.clone(), tDesde: controls.target.clone(), tHasta: objetivo.clone(), t0: performance.now(), ms };
+    const a = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const b = new THREE.Spherical().setFromVector3(destino.clone().sub(objetivo));
+    const d = b.theta - a.theta;
+    b.theta = a.theta + Math.atan2(Math.sin(d), Math.cos(d)); // por el lado corto
+    anim = { a, b, tDesde: controls.target.clone(), tHasta: objetivo.clone(), t0: performance.now(), ms };
   }
   const vistaGeneral = () => moverCamara(VISTA.clone().multiplyScalar(distanciaBase(true)));
 
@@ -541,6 +549,7 @@ async function init3D() {
     seleccionar(id) {
       const antes = seleccionId;
       seleccionId = id; pintarEstados();
+      modelo.resaltar?.(id);
       if (!id && antes && enfocado) { enfocado = false; vistaGeneral(); } // al cerrar, vuelve a ver el sistema
     },
     ponerDias(d) { modelo.ponerDias(d); },
@@ -581,6 +590,13 @@ async function init3D() {
   pintarEstados();
   escena.ponerDias(estado.dias);
 
+  // Entrada: la cámara llega desde lejos y de lado hasta la vista inicial (solo una vez).
+  if (!reduceMotion) {
+    const llegada = camera.position.clone();
+    camera.position.copy(new THREE.Vector3().setFromSpherical(new THREE.Spherical(llegada.length() * 2.2, 1.25, -0.9)));
+    moverCamara(llegada, new THREE.Vector3(), 2600);
+  }
+
   // --- Tamaño ---
   function ajustar() {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -596,14 +612,22 @@ async function init3D() {
 
   // --- Bucle: se detiene con la pestaña oculta ---
   let corriendo = false;
+  let antes = 0;
   function frame(now) {
     if (!corriendo) return;
+    const dt = Math.min(0.1, (now - (antes || now)) / 1000);
+    antes = now;
     if (anim) {
-      const k = Math.min(1, (now - anim.t0) / anim.ms);
-      camera.position.lerpVectors(anim.desde, anim.hasta, ease(k));
-      controls.target.lerpVectors(anim.tDesde, anim.tHasta, ease(k));
+      const k = Math.min(1, Math.max(0, (now - anim.t0) / anim.ms)), e = ease(k);
+      controls.target.lerpVectors(anim.tDesde, anim.tHasta, e);
+      esferica.set(
+        Math.exp(THREE.MathUtils.lerp(Math.log(anim.a.radius), Math.log(anim.b.radius), e)),
+        THREE.MathUtils.lerp(anim.a.phi, anim.b.phi, e),
+        THREE.MathUtils.lerp(anim.a.theta, anim.b.theta, e));
+      camera.position.setFromSpherical(esferica).add(controls.target);
       if (k === 1) anim = null;
     }
+    if (!reduceMotion) modelo.animar?.(dt);
     if (Math.abs(desfase.tx - desfase.x) > 0.5 || Math.abs(desfase.ty - desfase.y) > 0.5) {
       desfase.x += (desfase.tx - desfase.x) * 0.15;
       desfase.y += (desfase.ty - desfase.y) * 0.15;
@@ -614,7 +638,7 @@ async function init3D() {
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
-  const arrancar = () => { if (!corriendo && !document.hidden) { corriendo = true; requestAnimationFrame(frame); } };
+  const arrancar = () => { if (!corriendo && !document.hidden) { corriendo = true; antes = 0; requestAnimationFrame(frame); } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) corriendo = false; else arrancar(); });
   controls.addEventListener('start', () => { anim = null; }); // el usuario manda sobre la animación
   arrancar();
@@ -626,100 +650,195 @@ async function init3D() {
 /** Construye el modelo: el Sol y los cuatro planetas interiores en sus órbitas (círculos).
  *  Escala: 1 UA = 3 unidades (distancias reales entre órbitas) y planetas con su tamaño real
  *  entre ellos (Tierra = 0.36), mucho más grandes que a la escala de las distancias; el Sol no
- *  está a escala (sería 109 veces la Tierra). La nota de escala lo dice en pantalla. */
-function construirModelo(THREE, { segmentos }) {
+ *  está a escala (sería 109 veces la Tierra). La nota de escala lo dice en pantalla.
+ *  Todo se dibuja con código (sin imágenes descargadas): texturas con ruido fractal, halo del
+ *  Sol con un sprite, estelas que muestran hacia dónde avanza cada planeta. */
+function construirModelo(THREE, { segmentos, texturaAncho = 1024 }) {
   const grupo = new THREE.Group();
   const clicables = [];
   const UA = 3;
   const TIERRA = 0.36;
   // Distancia media en UA y diámetro relativo a la Tierra (NASA Planetary Fact Sheet).
   const cuerpos = {
-    mercurio: { ua: 0.387, d: 0.383, angulo0: 0.7 },
-    venus: { ua: 0.723, d: 0.949, angulo0: 2.5 },
-    tierra: { ua: 1.0, d: 1.0, angulo0: 4.1 },
-    marte: { ua: 1.524, d: 0.532, angulo0: 5.5 },
+    mercurio: { ua: 0.387, d: 0.383, angulo0: 0.7, giro: 0.12 },
+    venus: { ua: 0.723, d: 0.949, angulo0: 2.5, giro: -0.06 },   // Venus gira al revés
+    tierra: { ua: 1.0, d: 1.0, angulo0: 4.1, giro: 0.35 },
+    marte: { ua: 1.524, d: 0.532, angulo0: 5.5, giro: 0.33 },
   };
 
-  // Aleatoriedad con semilla fija: la misma textura en todas las pantallas del aula.
+  // ---------- Texturas procedurales (semilla fija: la misma en todas las pantallas del aula) ----------
+  // Son dibujos simplificados: no hay mapas reales ni geografía inventada (la Tierra: océano y nubes).
   const azar = (semilla) => () => { semilla |= 0; semilla = (semilla + 0x6d2b79f5) | 0; let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  // Texturas procedurales (sin imágenes ni mapas reales: son dibujos simplificados).
-  function textura(dibujar, semilla) {
+  // Ruido de valor periódico en x (la textura da la vuelta a la esfera sin costura).
+  function ruido(semilla) {
+    const r = azar(semilla);
+    const val = new Float32Array(256), perm = new Uint8Array(512);
+    for (let i = 0; i < 256; i++) { val[i] = r(); perm[i] = i; }
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    for (let i = 0; i < 256; i++) perm[256 + i] = perm[i];
+    const h = (x, y) => val[perm[perm[x & 255] + (y & 255)]];
+    const n = (x, y, px) => {
+      const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+      const x0 = ((xi % px) + px) % px, x1 = (x0 + 1) % px;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      const a = h(x0, yi), b = h(x1, yi), c = h(x0, yi + 1), d = h(x1, yi + 1);
+      const ab = a + (b - a) * sx;
+      return ab + (c + (d - c) * sx - ab) * sy;
+    };
+    // fbm(u, v, frecuencia, octavas): u, v en [0, 1); suma de octavas, resultado ≈ 0…1.
+    return (u, v, f, oct = 5) => {
+      let s = 0, amp = 0.5, norm = 0;
+      for (let o = 0; o < oct; o++) { s += amp * n(u * f, v * f * 0.5, f); norm += amp; amp *= 0.5; f *= 2; }
+      return s / norm;
+    };
+  }
+  const mezcla = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const W = texturaAncho, H = texturaAncho / 2;
+  function textura(pixel, despues, { alfa = false } = {}) {
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 256;
-    dibujar(c.getContext('2d'), c.width, c.height, azar(semilla));
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const img = g.createImageData(W, H);
+    for (let y = 0; y < H; y++) {
+      const v = y / H;
+      for (let x = 0; x < W; x++) {
+        const p = pixel(x / W, v);
+        const k = (y * W + x) * 4;
+        img.data[k] = p[0]; img.data[k + 1] = p[1]; img.data[k + 2] = p[2]; img.data[k + 3] = alfa ? p[3] : 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    despues?.(g);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  const casquete = (v, alto) => suave(alto, alto * 0.4, Math.min(v, 1 - v)); // 1 en los polos
+
+  const dibujos = {
+    sol: () => { const f = ruido(11), g = ruido(12);
+      return textura((u, v) => {
+        const grano = f(u, v, 96, 3), manchas = g(u, v, 10, 4);
+        return mezcla([236, 104, 18], [255, 238, 170], Math.min(1, Math.max(0, 0.3 + (grano - 0.5) * 1.1 + manchas * 0.6)));
+      }); },
+    mercurio: () => { const f = ruido(21), r = azar(22);
+      return textura((u, v) => mezcla([92, 88, 84], [196, 190, 182], f(u, v, 10, 6)), (g) => {
+        for (let i = 0; i < 220; i++) { // cráteres: fondo oscuro y borde iluminado
+          const x = r() * W, y = H * (0.08 + r() * 0.84), rad = (1.5 + Math.pow(r(), 3) * 18) * W / 1024;
+          g.fillStyle = 'rgba(40,38,36,.35)'; g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = 'rgba(225,220,212,.35)'; g.lineWidth = Math.max(1, rad * 0.25); g.beginPath(); g.arc(x - rad * 0.12, y - rad * 0.12, rad, Math.PI * 0.9, Math.PI * 1.9); g.stroke();
+        }
+      }); },
+    venus: () => { const f = ruido(31), g = ruido(32);
+      return textura((u, v) => {
+        const giro = f(u, v, 6, 4);
+        const banda = Math.sin((v + giro * 0.3) * 30) * 0.5 + 0.5;
+        return mezcla([176, 132, 70], [248, 230, 186], 0.5 * banda + 0.5 * g(u + giro * 0.2, v, 16, 4));
+      }); },
+    tierra: () => { const f = ruido(41);
+      return textura((u, v) => {
+        const mar = mezcla([10, 40, 92], [36, 104, 172], f(u, v, 10, 5));
+        return mezcla(mar, [236, 244, 250], casquete(v, 0.07));
+      }); },
+    nubes: () => { const f = ruido(43), g = ruido(44);
+      return textura((u, v) => {
+        const c = f(u + g(u, v, 4, 3) * 0.25, v, 8, 6);
+        return [255, 255, 255, 235 * suave(0.5, 0.72, c)];
+      }, null, { alfa: true }); },
+    marte: () => { const f = ruido(51), g = ruido(52);
+      return textura((u, v) => {
+        let c = mezcla([138, 54, 28], [222, 128, 78], f(u, v, 12, 6));
+        c = mezcla(c, [92, 40, 26], 0.55 * suave(0.55, 0.72, g(u, v, 5, 4)));
+        return mezcla(c, [242, 234, 226], casquete(v, 0.05));
+      }); },
+  };
+
+  // Degradado radial para halos y estrellas.
+  function halo(paradas) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    paradas.forEach(([t, col]) => gr.addColorStop(t, col));
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
-  const manchas = (g, W, H, r, n, colores, tam, alfa) => {
-    for (let i = 0; i < n; i++) {
-      g.globalAlpha = alfa * (0.4 + r() * 0.6);
-      g.fillStyle = colores[Math.floor(r() * colores.length)];
-      g.beginPath(); g.ellipse(r() * W, r() * H, tam * (0.3 + r()), tam * (0.2 + r() * 0.6), 0, 0, Math.PI * 2); g.fill();
-    }
-    g.globalAlpha = 1;
-  };
-  const casquetes = (g, W, H, color, alto) => { g.fillStyle = color; g.fillRect(0, 0, W, alto); g.fillRect(0, H - alto, W, alto); };
-  const dibujos = {
-    sol: (g, W, H, r) => { g.fillStyle = '#ffb02e'; g.fillRect(0, 0, W, H); manchas(g, W, H, r, 900, ['#ffd36b', '#ff9a1f', '#fff0b0'], 10, 0.5); },
-    mercurio: (g, W, H, r) => {
-      g.fillStyle = '#9c968f'; g.fillRect(0, 0, W, H);
-      manchas(g, W, H, r, 260, ['#7f7a74', '#b3aea7'], 14, 0.6);
-      for (let i = 0; i < 140; i++) { // cráteres
-        const x = r() * W, y = r() * H, rad = 2 + r() * 9;
-        g.strokeStyle = 'rgba(70,66,62,.55)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.stroke();
-      }
-    },
-    venus: (g, W, H, r) => {
-      g.fillStyle = '#e2c88f'; g.fillRect(0, 0, W, H);
-      for (let y = 0; y < H; y += 6) { g.globalAlpha = 0.25 + r() * 0.3; g.fillStyle = r() > 0.5 ? '#f3e2b8' : '#c9a865'; g.fillRect(0, y, W, 4 + r() * 6); }
-      g.globalAlpha = 1; manchas(g, W, H, r, 200, ['#f6e9c8', '#d1b273'], 30, 0.25);
-    },
-    tierra: (g, W, H, r) => { // océano y nubes: sin continentes inventados
-      g.fillStyle = '#2b6cb0'; g.fillRect(0, 0, W, H);
-      manchas(g, W, H, r, 160, ['#2f7ac4', '#235a96'], 40, 0.5);
-      manchas(g, W, H, r, 220, ['#ffffff', '#e8f1fb'], 18, 0.55);
-      casquetes(g, W, H, '#f4f8fc', 16);
-    },
-    marte: (g, W, H, r) => {
-      g.fillStyle = '#c1562e'; g.fillRect(0, 0, W, H);
-      manchas(g, W, H, r, 260, ['#8f3a1f', '#d8794a', '#a8472a'], 24, 0.5);
-      casquetes(g, W, H, '#f2e9e2', 8);
-    },
-  };
 
   const geo = (radio) => new THREE.SphereGeometry(radio, segmentos, Math.round(segmentos / 2));
   const piezas = {};
+  const giran = [];
 
   // --- Sol: brilla por sí mismo (emissive) y es la fuente de luz del modelo ---
-  const texSol = textura(dibujos.sol, 11);
-  const sol = new THREE.Mesh(geo(0.6), new THREE.MeshStandardMaterial({ color: 0xffffff, map: texSol, emissive: 0xffffff, emissiveMap: texSol, emissiveIntensity: 0.9 }));
+  const texSol = dibujos.sol();
+  const sol = new THREE.Mesh(geo(0.6), new THREE.MeshStandardMaterial({ color: 0xffffff, map: texSol, emissive: 0xffffff, emissiveMap: texSol, emissiveIntensity: 1 }));
   sol.userData = { id: 'sol', colorBase: new THREE.Color(0xffffff) };
   grupo.add(sol); clicables.push(sol); piezas.sol = sol;
-  grupo.add(new THREE.PointLight(0xffffff, 3, 0, 0)); // en el centro del Sol, sin caída: se ve en todo el sistema
+  giran.push([sol, 0.04]);
+  grupo.add(new THREE.PointLight(0xfff4e0, 3.2, 0, 0)); // en el centro del Sol, sin caída: se ve en todo el sistema
+  // Brillo suave: dos sprites aditivos (no reciben toques: no están en `clicables`).
+  const brillo = (tam, paradas) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(paradas), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    s.scale.setScalar(tam); s.renderOrder = -1;
+    grupo.add(s);
+    return s;
+  };
+  const CORONA = 3.1;
+  const corona = brillo(CORONA, [[0, 'rgba(255,240,200,1)'], [0.36, 'rgba(255,214,130,1)'], [0.5, 'rgba(255,160,60,.55)'], [0.72, 'rgba(255,120,30,.16)'], [1, 'rgba(255,100,20,0)']]);
+  const resplandor = brillo(8, [[0, 'rgba(255,200,120,.55)'], [0.2, 'rgba(255,160,70,.22)'], [0.5, 'rgba(255,120,40,.06)'], [1, 'rgba(255,100,30,0)']]);
 
-  // --- Planetas, órbitas y zonas de toque ---
-  const matOrbita = new THREE.MeshBasicMaterial({ color: 0x9fb3cc, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
+  // --- Órbitas (más visibles), estelas, planetas y zonas de toque ---
   const zonaMat = new THREE.MeshBasicMaterial({ visible: false });
+  const ESTELA = 1.1; // radianes de órbita recorridos que muestra la estela
   Object.entries(cuerpos).forEach(([id, c], i) => {
     const r = c.ua * UA;
-    const orbita = new THREE.Mesh(new THREE.RingGeometry(r - 0.012, r + 0.012, 160), matOrbita);
+    const color = new THREE.Color(parte(id).color);
+    const matOrbita = new THREE.MeshBasicMaterial({ color: 0x9db4d2, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+    const orbita = new THREE.Mesh(new THREE.RingGeometry(r - 0.016, r + 0.016, 256), matOrbita);
     orbita.rotation.x = -Math.PI / 2;
     grupo.add(orbita);
+    c.orbita = orbita;
+
+    // Estela: un arco detrás del planeta que se desvanece (muestra el sentido del giro).
+    const geoEstela = new THREE.RingGeometry(r - 0.035, r + 0.035, 96, 1, -ESTELA, ESTELA);
+    const pos = geoEstela.attributes.position;
+    const colores = new Float32Array(pos.count * 4);
+    for (let k = 0; k < pos.count; k++) {
+      const t = (Math.atan2(pos.getY(k), pos.getX(k)) + ESTELA) / ESTELA; // 0 al final de la estela, 1 junto al planeta
+      colores.set([color.r, color.g, color.b, 0.75 * Math.pow(Math.min(1, Math.max(0, t)), 1.6)], k * 4);
+    }
+    geoEstela.setAttribute('color', new THREE.BufferAttribute(colores, 4));
+    const estela = new THREE.Mesh(geoEstela, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+    estela.rotation.x = -Math.PI / 2;
+    const guia = new THREE.Group(); // gira en y con el planeta: la estela siempre termina en él
+    guia.add(estela);
+    grupo.add(guia);
+    c.guia = guia;
 
     const radio = TIERRA * c.d;
-    const tex = textura(dibujos[id], 101 + i * 17);
-    const planeta = new THREE.Mesh(geo(radio), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000, roughness: 0.9, metalness: 0 }));
+    const tex = dibujos[id]();
+    const planeta = new THREE.Mesh(geo(radio), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000, roughness: 0.85, metalness: 0 }));
     planeta.userData = { id, colorBase: new THREE.Color(0xffffff) }; // blanco: el color lo da la textura (y el resaltado, vía emissiveMap)
+    planeta.rotation.z = 0.2;
+    const cuerpo = new THREE.Group();
+    cuerpo.add(planeta);
+    giran.push([planeta, c.giro]);
+    if (id === 'tierra') { // capa de nubes, un poco más grande y girando a otro ritmo
+      const nubes = new THREE.Mesh(geo(radio * 1.025), new THREE.MeshStandardMaterial({ map: dibujos.nubes(), transparent: true, depthWrite: false, roughness: 1, emissive: 0x000000 }));
+      nubes.userData = { id, colorBase: new THREE.Color(0xffffff) };
+      cuerpo.add(nubes); clicables.push(nubes); giran.push([nubes, 0.45]);
+    }
     // Zona de toque invisible y más grande: Mercurio mide pocos píxeles en un celular.
     const zona = new THREE.Mesh(new THREE.SphereGeometry(Math.max(radio * 1.8, 0.3), 16, 8), zonaMat);
     zona.userData = { id };
-    const cuerpo = new THREE.Group();
-    cuerpo.add(planeta, zona);
+    cuerpo.add(zona);
     grupo.add(cuerpo);
     clicables.push(planeta, zona);
     piezas[id] = cuerpo;
-    c.r = r; c.cuerpo = cuerpo;
+    c.r = r; c.cuerpo = cuerpo; c.color = color;
   });
 
   // Posición de cada planeta tras `dias`: ángulo = inicial + 360° · días / periodo, en sentido
@@ -728,9 +847,27 @@ function construirModelo(THREE, { segmentos }) {
     Object.entries(cuerpos).forEach(([id, c]) => {
       const a = c.angulo0 + (2 * Math.PI * dias) / parte(id).periodo;
       c.cuerpo.position.set(c.r * Math.cos(a), 0, -c.r * Math.sin(a));
+      c.guia.rotation.y = a;
     });
   }
   ponerDias(0);
+
+  // Órbita del cuerpo elegido en su color: se ve su camino completo alrededor del Sol.
+  function resaltar(id) {
+    Object.entries(cuerpos).forEach(([k, c]) => {
+      const m = c.orbita.material;
+      if (k === id) { m.color.copy(c.color); m.opacity = 0.95; } else { m.color.set(0x9db4d2); m.opacity = id ? 0.22 : 0.42; }
+    });
+  }
+
+  // Movimiento decorativo (no cambia posiciones): giro sobre su eje y latido suave del halo.
+  let t = 0;
+  function animar(dt) {
+    t += dt;
+    giran.forEach(([m, v]) => { m.rotation.y += v * dt; });
+    corona.scale.setScalar(CORONA * (1 + 0.025 * Math.sin(t * 1.3)));
+    resplandor.material.opacity = 0.9 + 0.1 * Math.sin(t * 0.7);
+  }
 
   const centroDe = (id) => piezas[id].getWorldPosition(new THREE.Vector3());
   const R = cuerpos.marte.r + TIERRA * cuerpos.marte.d;
@@ -738,7 +875,50 @@ function construirModelo(THREE, { segmentos }) {
   // Disco inclinado: semiancho R; semialto R·sen(elevación). "fondo" compensa la perspectiva del borde cercano.
   const medidas = () => ({ ancho: R * 1.04, alto: R * Math.sin(elev) * 1.15, fondo: R * 0.08 });
   const acercamiento = { sol: 0.5, mercurio: 0.22, venus: 0.3, tierra: 0.3, marte: 0.25 };
-  return { grupo, clicables, radio: R, medidas, acercamiento, centroDe, ponerDias };
+  return { grupo, clicables, radio: R, medidas, acercamiento, centroDe, ponerDias, resaltar, animar };
+}
+
+/** Fondo de estrellas (decorativo, semilla fija). Puntos fijos en una esfera lejana. */
+function crearEstrellas(THREE, cantidad) {
+  let s = 7;
+  const r = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  const punto = new THREE.CanvasTexture(c);
+  const tonos = [[1, 1, 1], [0.78, 0.86, 1], [1, 0.9, 0.76], [0.9, 0.94, 1]];
+  const capa = (n, tam, brillo) => {
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const u = r() * 2 - 1, th = r() * Math.PI * 2, rad = 55 + r() * 25, q = Math.sqrt(1 - u * u);
+      pos.set([rad * q * Math.cos(th), rad * u, rad * q * Math.sin(th)], i * 3);
+      const t = tonos[Math.floor(r() * tonos.length)], b = brillo * (0.45 + r() * 0.55);
+      col.set([t[0] * b, t[1] * b, t[2] * b], i * 3);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return new THREE.Points(geo, new THREE.PointsMaterial({ size: tam, sizeAttenuation: false, map: punto, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  };
+  const estrellas = new THREE.Group();
+  estrellas.add(capa(Math.round(cantidad * 0.85), 2, 0.85), capa(Math.round(cantidad * 0.15), 3.6, 1));
+  return estrellas;
+}
+
+/** Fondo del espacio: degradado radial (azul muy oscuro al centro, casi negro en los bordes). */
+function crearFondo(THREE, color) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(256, 230, 20, 256, 256, 380);
+  gr.addColorStop(0, color); gr.addColorStop(1, '#03060c');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 // ============================================================================

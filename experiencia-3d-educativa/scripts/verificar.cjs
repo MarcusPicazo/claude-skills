@@ -173,7 +173,9 @@ const THREE_URL = /three@[\d.]+\/(.+?)(\?.*)?$/;
           for (let k = 0; k < 15; k++) {
             await page.waitForTimeout(200);
             const q2 = await donde(id);
-            const quieto = (!q && !q2) || (q && q2 && Math.hypot(q.x - q2.x, q.y - q2.y) < 1);
+            // "No está a la vista" solo cuenta tras ~2 s: durante una transición larga de cámara la
+            // parte puede estar fuera de cuadro un momento y no por eso es inalcanzable.
+            const quieto = (!q && !q2 && k >= 9) || (q && q2 && Math.hypot(q.x - q2.x, q.y - q2.y) < 1);
             q = q2;
             if (quieto) break;
           }

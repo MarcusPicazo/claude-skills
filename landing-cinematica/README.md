@@ -13,7 +13,7 @@ Lenis, in two styles:
 
 No build step required (static HTML templates); the same structure works with Astro, Next or Vite.
 
-![Demo: scrolling through the Faro Azul example, a fictional seaside hotel. Background frames crossfade and zoom while the text stops pass by, ending on a pinned booking stop with a form.](../docs/demos/landing-cinematica.gif)
+![Demo: scrolling through the cinematic landing page of Faro Azul, a fictional seaside boutique hotel: full-screen photos crossfade with a slow zoom while short serif headlines pass by (Where the coast slows down, Wake to the tide, Water to the horizon, Dinner by candlelight), and it closes on a darkened aerial view at dusk where “Stay for the light” lights up word by word above the booking form.](../docs/demos/landing-cinematica.gif)
 
 Example built with this skill: [`examples/landing-cinematica/`](../examples/landing-cinematica/).
 
@@ -42,7 +42,7 @@ marked `[PENDIENTE]`.
 SKILL.md        instructions: questions, defaults, rules, common mistakes, checklist
 references/     setup of GSAP + Lenis, each style in depth, mobile performance
 assets/         two no-build templates: estilo-producto/ and estilo-recorrido/
-scripts/        verificar.cjs (checker) and placeholders.py (placeholder frames)
+scripts/        verificar.cjs (checker) and placeholders.py (placeholder frames for layout only; the checker flags them)
 ```
 
 ## Running the checker
@@ -84,7 +84,7 @@ ScrollTrigger y Lenis, en dos estilos:
 
 Sin build (plantillas HTML estáticas); la misma estructura sirve con Astro, Next o Vite.
 
-![Demostración: recorrido con scroll por el ejemplo de Faro Azul, un hotel ficticio frente al mar. Los fotogramas del fondo se funden y se acercan mientras pasan las paradas de texto, y termina en la parada fijada de reserva con su formulario.](../docs/demos/landing-cinematica.gif)
+![Demostración: recorrido con scroll por la landing cinematográfica de Faro Azul, un hotel boutique ficticio frente al mar: fotos a pantalla completa que se funden con un acercamiento lento mientras pasan titulares cortos en serif (llegada, habitaciones, alberca, restaurante), y cierra con una vista aérea al anochecer, oscurecida, donde “Stay for the light” se enciende palabra por palabra sobre el formulario de reserva.](../docs/demos/landing-cinematica.gif)
 
 Ejemplo hecho con esta skill: [`examples/landing-cinematica/`](../examples/landing-cinematica/).
 
@@ -113,7 +113,7 @@ cada decisión. Nunca inventa cifras, testimonios, clientes ni logos: lo que fal
 SKILL.md        instrucciones: preguntas, valores por defecto, reglas, errores comunes, checklist
 references/     setup de GSAP + Lenis, cada estilo a fondo, rendimiento en móvil
 assets/         dos plantillas sin build: estilo-producto/ y estilo-recorrido/
-scripts/        verificar.cjs (verificador) y placeholders.py (fotogramas de relleno)
+scripts/        verificar.cjs (verificador) y placeholders.py (fotogramas de relleno solo para maquetar; el verificador los detecta)
 ```
 
 ## Cómo correr el verificador

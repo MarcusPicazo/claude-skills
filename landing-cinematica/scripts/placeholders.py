@@ -8,10 +8,18 @@ Uso:
 Crea parada-N-1920.{webp,jpg} y parada-N-960.{webp,jpg} (16:9). Cada uno lleva un "sujeto"
 distinto en el TERCIO DERECHO (deja vacío el lado del texto) y la etiqueta PLACEHOLDER dentro
 de la zona segura central, para que no la recorte object-fit:cover en un celular vertical.
+
+SON SOLO PARA MAQUETAR: nunca deben llegar a la entrega. Para que no se escapen:
+  - cada archivo lleva la marca MARCA (abajo) en sus metadatos EXIF; `verificar.cjs` la detecta
+    en cualquier imagen que cargue la página y marca ✗ (salvo con --borrador);
+  - se escribe <carpeta_destino>/PLACEHOLDERS.txt con la lista de archivos a reemplazar
+    (nombre, medida y peso objetivo). Bórralo cuando ya no quede ninguno.
 Requiere Pillow (pip install pillow).
 """
-import argparse, os
+import argparse, os, sys
 from PIL import Image, ImageDraw, ImageFont
+
+MARCA = 'landing-cinematica:placeholder'  # la busca scripts/verificar.cjs
 
 def hex2rgb(h):
     h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -31,6 +39,9 @@ def main():
     except OSError:
         font = ImageFont.load_default()
     W, H = 1920, 1080
+    exif = Image.Exif()
+    exif[0x010E] = MARCA  # ImageDescription
+    lista = []
     for n, name in enumerate(a.names, 1):
         im = Image.new('RGB', (W, H), bg)
         d = ImageDraw.Draw(im)
@@ -59,9 +70,18 @@ def main():
         for w in (1920, 960):
             out = im.resize((w, int(H * w / W)), Image.LANCZOS)
             base = os.path.join(a.dest, f'parada-{n}-{w}')
-            out.save(base + '.webp', quality=78)
-            out.save(base + '.jpg', quality=80, optimize=True, progressive=True)
+            out.save(base + '.webp', quality=78, exif=exif)
+            out.save(base + '.jpg', quality=80, optimize=True, progressive=True, exif=exif)
+        lista.append(f'parada-{n}-{{1920,960}}.{{webp,jpg}}  ←  {name}  (16:9; webp 1920 < 250 KB, 960 < 100 KB)')
         print(f'parada-{n}: {name}')
+    with open(os.path.join(a.dest, 'PLACEHOLDERS.txt'), 'w', encoding='utf-8') as f:
+        f.write('Imágenes de relleno generadas por placeholders.py. NO SE ENTREGAN.\n'
+                'Reemplaza cada una por material real (mismos nombres) y borra este archivo.\n'
+                'verificar.cjs marca ✗ mientras la página cargue alguna (marca EXIF "' + MARCA + '").\n\n'
+                + '\n'.join(lista) + '\n')
+    print('\n⚠  PLACEHOLDERS: llevan la etiqueta "PLACEHOLDER" visible y no se pueden entregar.\n'
+          f'   Lista de archivos a reemplazar: {os.path.join(a.dest, "PLACEHOLDERS.txt")}\n'
+          '   verificar.cjs marcará ✗ mientras se usen (con --borrador solo avisa).', file=sys.stderr)
 
 if __name__ == '__main__':
     main()

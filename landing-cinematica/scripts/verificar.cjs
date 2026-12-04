@@ -4,9 +4,14 @@
    errores/advertencias de consola, excepciones, peticiones fallidas o 4xx/5xx, desborde
    horizontal (scrollWidth y elementos fuera del ancho), si llegó al fondo y si volvió arriba.
    Guarda capturas en <salida>/ para revisarlas a ojo (que no truene no significa que se vea bien).
+   Además busca material de relleno que no debe entregarse:
+     ✗ imágenes generadas por placeholders.py (marca EXIF "landing-cinematica:placeholder");
+     ✗ texto visible de relleno: PLACEHOLDER, lorem ipsum, "texto de ejemplo";
+     · lista los [PENDIENTE: …] / [PENDING: …] visibles (permitidos, pero van en la entrega).
 
    Uso:
-     node verificar.cjs http://localhost:8000/ [--out capturas] [--reduced] [--nojs] [--libs DIR]
+     node verificar.cjs http://localhost:8000/ [--out capturas] [--reduced] [--nojs] [--libs DIR] [--borrador]
+   --borrador: mientras se maqueta, los placeholders solo se avisan (·) en vez de fallar (✗).
    --libs DIR: sirve gsap.min.js, ScrollTrigger.min.js, lenis.min.js y lenis.css desde DIR cuando
                el CDN está bloqueado (sandbox, red corporativa). Ver gsap-lenis-setup.md §1.
    Requiere Playwright (`npm i -D playwright && npx playwright install chromium`). */
@@ -21,6 +26,9 @@ const outDir = opt('--out') || 'capturas';
 const libsDir = opt('--libs');
 const reduced = args.includes('--reduced');
 const nojs = args.includes('--nojs');
+const borrador = args.includes('--borrador');
+const MARCA = 'landing-cinematica:placeholder'; // la escribe placeholders.py en los metadatos
+const RELLENO = /\bPLACEHOLDER\b|lorem ipsum|texto de ejemplo|sample text/i;
 if (!url) { console.error('Falta la URL. Ej.: node verificar.cjs http://localhost:8000/'); process.exit(2); }
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -37,6 +45,12 @@ fs.mkdirSync(outDir, { recursive: true });
     page.on('pageerror', (e) => issues.push(`excepción: ${e.message}`));
     page.on('requestfailed', (r) => issues.push(`petición fallida: ${r.url()} (${r.failure()?.errorText})`));
     page.on('response', (r) => { if (r.status() >= 400) issues.push(`HTTP ${r.status()}: ${r.url()}`); });
+    // Imágenes de relleno: se revisan los bytes de cada imagen que carga la página.
+    const rellenoImg = new Set();
+    page.on('response', async (r) => {
+      if (r.request().resourceType() !== 'image' || r.status() >= 300) return;
+      try { if ((await r.body()).includes(MARCA)) rellenoImg.add(r.url().split('/').pop()); } catch {}
+    });
     if (libsDir) {
       await page.route(/(cdnjs\.cloudflare\.com|unpkg\.com|cdn\.jsdelivr\.net).*\/(gsap\.min\.js|ScrollTrigger\.min\.js|lenis\.min\.js|lenis\.css)$/, (route) => {
         const file = route.request().url().split('/').pop();
@@ -94,10 +108,23 @@ fs.mkdirSync(outDir, { recursive: true });
     if (top > 2) issues.push(`no volvió arriba (scrollY=${top})`);
     const triggers = await page.evaluate(() => (window.ScrollTrigger ? ScrollTrigger.getAll().length : 'sin GSAP'));
 
+    // Material de relleno visible (texto) y cargado (imágenes).
+    const notes = [];
+    const texto = await page.evaluate(() => document.body.innerText);
+    const relleno = [...new Set(texto.split('\n').map((l) => l.trim()).filter((l) => RELLENO.test(l)))];
+    if (relleno.length) issues.push(`texto de relleno visible: ${relleno.slice(0, 4).map((l) => `«${l.slice(0, 60)}»`).join(', ')}`);
+    const pendientes = [...new Set(texto.match(/\[(PENDIENTE|PENDING)[^\]]*\]/gi) || [])];
+    if (pendientes.length) notes.push(`pendientes visibles (enlístalos en la entrega): ${pendientes.join(', ')}`);
+    if (rellenoImg.size) {
+      const msg = `imágenes de placeholders.py en uso (reemplázalas; ver PLACEHOLDERS.txt): ${[...rellenoImg].join(', ')}`;
+      (borrador ? notes : issues).push(msg);
+    }
+
     const uniq = [...new Set(issues)];
     failed ||= uniq.length > 0;
     console.log(`\n== ${tag} · ScrollTriggers: ${triggers}`);
-    console.log(uniq.length ? uniq.map((s) => `  ✗ ${s}`).join('\n') : '  ✓ sin errores de consola ni desborde; bajó y regresó completo');
+    notes.forEach((n) => console.log(`  · ${n}`));
+    console.log(uniq.length ? uniq.map((s) => `  ✗ ${s}`).join('\n') : '  ✓ sin errores de consola ni desborde ni relleno; bajó y regresó completo');
     await ctx.close();
   }
   await browser.close();

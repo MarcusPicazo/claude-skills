@@ -17,11 +17,11 @@ build the same kind of project again — with the same quality — for anyone.
 
 ### `landing-cinematica`
 
-![Scrolling through a cinematic landing page for Faro Azul, a fictional seaside boutique hotel: the background frames crossfade and zoom while the text stops pass by (Arrival, Rooms, Pool, Restaurant) and it ends on a pinned booking stop with a form.](docs/demos/landing-cinematica.gif)
+![Scrolling through the cinematic landing page of Faro Azul, a fictional seaside boutique hotel: full-screen photos crossfade with a slow zoom while short serif headlines pass by (Where the coast slows down, Wake to the tide, Water to the horizon, Dinner by candlelight), and it closes on a darkened aerial view at dusk where “Stay for the light” lights up word by word above the booking form.](docs/demos/landing-cinematica.gif)
 
 ### `experiencia-3d-educativa`
 
-![3D explorer of the inner solar system: the model is dragged to turn it, Earth is tapped and its info panel opens with data and source, then a quiz question is answered by tapping Mercury on the model.](docs/demos/experiencia-3d-educativa.gif)
+![3D explorer of the inner solar system: the camera glides in over a starfield to the glowing Sun and the planets with their orbits; the time slider is dragged to one year and the planets go around leaving trails; Earth is tapped, the camera flies to it and its info panel opens with data and source; then a quiz question is answered by tapping Mercury on the model.](docs/demos/experiencia-3d-educativa.gif)
 
 The examples in [`examples/`](examples/) were built with these skills, following each `SKILL.md`:
 [`examples/landing-cinematica/`](examples/landing-cinematica/) and
@@ -131,11 +131,11 @@ cualquier persona.
 
 ### `landing-cinematica`
 
-![Recorrido con scroll por la landing cinematográfica de Faro Azul, un hotel boutique ficticio frente al mar: los fotogramas del fondo se funden y se acercan mientras pasan las paradas de texto (llegada, habitaciones, alberca, restaurante) y termina en la parada fijada de reserva con su formulario.](docs/demos/landing-cinematica.gif)
+![Recorrido con scroll por la landing cinematográfica de Faro Azul, un hotel boutique ficticio frente al mar: fotos a pantalla completa que se funden con un acercamiento lento mientras pasan titulares cortos en serif (llegada, habitaciones, alberca, restaurante), y cierra con una vista aérea al anochecer, oscurecida, donde “Stay for the light” se enciende palabra por palabra sobre el formulario de reserva.](docs/demos/landing-cinematica.gif)
 
 ### `experiencia-3d-educativa`
 
-![Explorador 3D del sistema solar interior: se arrastra el modelo para girarlo, se toca la Tierra y se abre su panel con datos y fuente, y luego se responde una pregunta del quiz tocando Mercurio en el modelo.](docs/demos/experiencia-3d-educativa.gif)
+![Explorador 3D del sistema solar interior: la cámara llega sobre un fondo de estrellas hasta el Sol brillante y los planetas con sus órbitas; se arrastra el control de tiempo hasta un año y los planetas giran dejando una estela; se toca la Tierra, la cámara vuela hasta ella y se abre su panel con datos y fuente; luego se responde una pregunta del quiz tocando Mercurio en el modelo.](docs/demos/experiencia-3d-educativa.gif)
 
 Los ejemplos de [`examples/`](examples/) se generaron con estas skills, siguiendo cada `SKILL.md`:
 [`examples/landing-cinematica/`](examples/landing-cinematica/) y

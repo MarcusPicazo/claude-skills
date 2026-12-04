@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
-    // Síncrono y antes del CSS: decide video vs. imágenes fijas sin parpadeo.
+    // Síncrono y antes del CSS: decide escenario animado vs. imágenes fijas sin parpadeo.
     document.documentElement.classList.add('js');
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     (function () {
@@ -17,7 +17,7 @@
     })();
   </script>
   <title>Faro Azul · A boutique hotel by the sea</title>
-  <meta name="description" content="Walk through Faro Azul, a small seafront hotel: arrival, sea-view rooms, the pool and the restaurant, then request your dates.">
+  <meta name="description" content="Walk through Faro Azul, a small hotel on the shore: the arrival path, sea-view rooms, the infinity pool and dinner by candlelight.">
   <!-- Proyecto ficticio de demostración: no se indexa y no tiene URL canónica ni imagen OG. -->
   <meta name="robots" content="noindex">
   <meta property="og:title" content="Faro Azul · A boutique hotel by the sea">
@@ -25,16 +25,17 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#f1ece3">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233f7c99'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0d1316">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d6a46a'/%3E%3C/svg%3E">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css">
-  <link rel="stylesheet" href="styles.css">
+  <!-- Precarga del primer fotograma (LCP): el navegador elige 960 o 1920 según la pantalla. -->
   <link rel="preload" as="image" type="image/webp" href="assets/img/parada-1-1920.webp"
         imagesrcset="assets/img/parada-1-960.webp 960w, assets/img/parada-1-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Manrope:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css">
+  <link rel="stylesheet" href="styles.css">
 
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -45,45 +46,47 @@
   <a class="skip" href="#contenido">Skip to content</a>
 
   <header class="header" id="header">
-    <a href="#parada-1" class="header__logo" id="logo">Faro Azul</a>
+    <a href="#parada-1" class="header__logo" id="logo">Faro <em>Azul</em></a>
     <nav class="header__links" aria-label="Main">
       <a href="#parada-2" data-nav="recorrido">The stay</a>
-      <a href="#parada-5" data-nav="reserva">Book</a>
+      <a href="#parada-5" data-nav="reserva">Reserve</a>
     </nav>
-    <a href="#parada-5" class="btn btn--primary header__cta">Check availability</a>
+    <a href="#parada-5" class="btn btn--ghost btn--small header__cta">Check availability</a>
   </header>
 
   <main id="contenido">
     <!-- ============ RECORRIDO ============
          5 paradas (llegada, habitaciones, alberca, restaurante, reserva) = 5 fotogramas =
-         5 puntos del raíl. Sin clips de video todavía: el mundo hace crossfade + zoom entre
-         fotogramas. Cuando existan los clips encadenados, agrega 4 <video data-clip> en .clips. -->
+         5 puntos del raíl. Sin clips de video: el escenario funde y acerca lentamente cada
+         fotograma. --focus-x por fotograma: qué parte de la foto se conserva en un celular
+         vertical (object-fit: cover deja ~⅓ del ancho). -->
     <section data-world class="world" aria-label="A walk through Faro Azul">
-      <div data-stage class="stage" style="--focus-x: 72%">
+      <div data-stage class="stage">
         <div class="stage__media" aria-hidden="true">
-          <picture data-frame class="frame">
+          <picture data-frame class="frame" style="--focus-x: 50%">
             <source type="image/webp" srcset="assets/img/parada-1-960.webp 960w, assets/img/parada-1-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-1-1920.jpg" srcset="assets/img/parada-1-960.jpg 960w, assets/img/parada-1-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="eager" fetchpriority="high" decoding="async"></picture>
-          <picture data-frame class="frame" style="opacity: 0">
+          <picture data-frame class="frame" style="opacity: 0; --focus-x: 64%">
             <source type="image/webp" srcset="assets/img/parada-2-960.webp 960w, assets/img/parada-2-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-2-1920.jpg" srcset="assets/img/parada-2-960.jpg 960w, assets/img/parada-2-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" fetchpriority="low" decoding="async"></picture>
-          <picture data-frame class="frame" style="opacity: 0">
+          <picture data-frame class="frame" style="opacity: 0; --focus-x: 52%">
             <source type="image/webp" srcset="assets/img/parada-3-960.webp 960w, assets/img/parada-3-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-3-1920.jpg" srcset="assets/img/parada-3-960.jpg 960w, assets/img/parada-3-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" fetchpriority="low" decoding="async"></picture>
-          <picture data-frame class="frame" style="opacity: 0">
+          <picture data-frame class="frame" style="opacity: 0; --focus-x: 50%">
             <source type="image/webp" srcset="assets/img/parada-4-960.webp 960w, assets/img/parada-4-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-4-1920.jpg" srcset="assets/img/parada-4-960.jpg 960w, assets/img/parada-4-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" fetchpriority="low" decoding="async"></picture>
-          <picture data-frame class="frame" style="opacity: 0">
+          <picture data-frame class="frame" style="opacity: 0; --focus-x: 60%">
             <source type="image/webp" srcset="assets/img/parada-5-960.webp 960w, assets/img/parada-5-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-5-1920.jpg" srcset="assets/img/parada-5-960.jpg 960w, assets/img/parada-5-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" fetchpriority="low" decoding="async"></picture>
           <div class="clips"></div>
         </div>
         <div class="veil" aria-hidden="true"></div>
+        <div class="veil veil--close" data-close-veil aria-hidden="true"></div>
 
         <nav class="rail" aria-label="Tour stops">
           <span class="rail__track" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
@@ -91,84 +94,84 @@
           <a href="#parada-2" data-goto aria-current="false"><span class="rail__label">Rooms</span><span class="rail__dot"></span></a>
           <a href="#parada-3" data-goto aria-current="false"><span class="rail__label">Pool</span><span class="rail__dot"></span></a>
           <a href="#parada-4" data-goto aria-current="false"><span class="rail__label">Restaurant</span><span class="rail__dot"></span></a>
-          <a href="#parada-5" data-goto aria-current="false"><span class="rail__label">Book</span><span class="rail__dot"></span></a>
+          <a href="#parada-5" data-goto aria-current="false"><span class="rail__label">Reserve</span><span class="rail__dot"></span></a>
         </nav>
 
-        <p class="stage__hint" data-hint aria-hidden="true">Scroll to walk in <span></span></p>
+        <p class="stage__hint" data-hint aria-hidden="true">Scroll to explore <span></span></p>
       </div>
 
       <div class="stops">
-        <article id="parada-1" data-stop class="stop">
-          <picture class="still-bg" aria-hidden="true">
+        <article id="parada-1" data-stop class="stop stop--hero">
+          <picture class="still-bg" aria-hidden="true" style="--focus-x: 50%">
             <source type="image/webp" srcset="assets/img/parada-1-960.webp 960w, assets/img/parada-1-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-1-1920.jpg" srcset="assets/img/parada-1-960.jpg 960w, assets/img/parada-1-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture>
           <div class="stop__body">
-            <span class="eyebrow">Arrival · Boutique hotel by the sea</span>
-            <h1 class="stop__title">Arrive where the coast slows down</h1>
-            <p class="stop__text">A small hotel on the shore, built around the light of the bay. Leave the car, follow the path and hear the water first.</p>
+            <span class="eyebrow">Boutique hotel by the sea</span>
+            <h1 class="stop__title">Where the coast <em>slows down</em></h1>
+            <p class="stop__text">Stone paths, tall palms and the sound of the sea before you see it.</p>
             <div class="stop__ctas">
               <a href="#parada-5" class="btn btn--primary">Check availability</a>
-              <a href="#parada-2" class="btn btn--ghost">Take the tour</a>
+              <a href="#parada-2" class="btn btn--ghost">Begin the tour</a>
             </div>
-            <p class="stop__facts">Seafront · Sea-view rooms · Pool · Restaurant</p>
           </div>
         </article>
 
         <article id="parada-2" data-stop class="stop">
-          <picture class="still-bg" aria-hidden="true">
+          <picture class="still-bg" aria-hidden="true" style="--focus-x: 64%">
             <source type="image/webp" srcset="assets/img/parada-2-960.webp 960w, assets/img/parada-2-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-2-1920.jpg" srcset="assets/img/parada-2-960.jpg 960w, assets/img/parada-2-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture>
           <div class="stop__body">
-            <span class="eyebrow">Rooms</span>
-            <h2 class="stop__title">Wake up to the tide</h2>
-            <p class="stop__text">Linen, warm wood and a terrace facing the water. Open the shutters and the first thing you see is the sea.</p>
+            <span class="eyebrow"><span class="eyebrow__num">02</span> The rooms</span>
+            <h2 class="stop__title">Wake to the <em>tide</em></h2>
+            <p class="stop__text">Linen, warm timber and wide doors that open straight onto the sea.</p>
           </div>
         </article>
 
         <article id="parada-3" data-stop class="stop">
-          <picture class="still-bg" aria-hidden="true">
+          <picture class="still-bg" aria-hidden="true" style="--focus-x: 52%">
             <source type="image/webp" srcset="assets/img/parada-3-960.webp 960w, assets/img/parada-3-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-3-1920.jpg" srcset="assets/img/parada-3-960.jpg 960w, assets/img/parada-3-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture>
           <div class="stop__body">
-            <span class="eyebrow">Pool</span>
-            <h2 class="stop__title">A pool that meets the horizon</h2>
-            <p class="stop__text">Loungers in the shade of the dunes, a quiet swim at noon and the bay just beyond the edge.</p>
+            <span class="eyebrow"><span class="eyebrow__num">03</span> The pool</span>
+            <h2 class="stop__title">Water to the <em>horizon</em></h2>
+            <p class="stop__text">An infinity edge, a row of loungers and nothing between you and the sea.</p>
           </div>
         </article>
 
         <article id="parada-4" data-stop class="stop">
-          <picture class="still-bg" aria-hidden="true">
+          <picture class="still-bg" aria-hidden="true" style="--focus-x: 50%">
             <source type="image/webp" srcset="assets/img/parada-4-960.webp 960w, assets/img/parada-4-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-4-1920.jpg" srcset="assets/img/parada-4-960.jpg 960w, assets/img/parada-4-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture>
           <div class="stop__body">
-            <span class="eyebrow">Restaurant</span>
-            <h2 class="stop__title">Dinner as the light turns gold</h2>
-            <p class="stop__text">A long table on the terrace, a simple coastal menu and the sound of the waves after sunset.</p>
+            <span class="eyebrow"><span class="eyebrow__num">04</span> The restaurant</span>
+            <h2 class="stop__title">Dinner by <em>candlelight</em></h2>
+            <p class="stop__text">Coastal cooking under timber beams, as the sky turns from gold to blue.</p>
           </div>
         </article>
 
-        <!-- Última parada fijada = conversión (recorrido corto): datos + formulario como pasos. -->
+        <!-- Última parada fijada = cierre y conversión: el título se enciende palabra por palabra,
+             el escenario se oscurece y aparecen, como pasos, la frase, lo que incluye y el formulario. -->
         <article id="parada-5" data-stop class="stop stop--pin" data-pin data-scene-group="reserva">
-          <picture class="still-bg" aria-hidden="true">
+          <picture class="still-bg" aria-hidden="true" style="--focus-x: 60%">
             <source type="image/webp" srcset="assets/img/parada-5-960.webp 960w, assets/img/parada-5-1920.webp 1920w" sizes="100vw">
             <img src="assets/img/parada-5-1920.jpg" srcset="assets/img/parada-5-960.jpg 960w, assets/img/parada-5-1920.jpg 1920w"
                  sizes="100vw" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture>
           <div class="stop__sticky">
             <div class="stop__body">
-              <span class="eyebrow">Book your stay</span>
-              <h2 class="stop__title" data-pin-title>Your room by the sea is waiting</h2>
-              <div class="pin-progress" aria-hidden="true"><span data-pin-progress></span></div>
-              <dl class="facts" data-pin-step="0.35,0.55">
-                <div><dt>Address</dt><dd>[PENDING: address]</dd></div>
-                <div><dt>Check-in</dt><dd>[PENDING: check-in time]</dd></div>
-              </dl>
-              <form class="form" id="booking-form" novalidate data-pin-step="0.55,0.8"
+              <span class="eyebrow"><span class="eyebrow__num">05</span> Reserve</span>
+              <h2 class="stop__title" data-pin-title>Stay for the light</h2>
+              <p class="stop__text" data-pin-step="0.22,0.38">Tell us your dates and we will reply with availability.</p>
+              <ul class="included" data-pin-step="0.3,0.46" aria-label="Every stay includes">
+                <li>Sea-view rooms</li><li>Infinity pool</li><li>Dinner on the terrace</li>
+              </ul>
+              <form class="form" id="booking-form" novalidate data-pin-step="0.42,0.62"
                     data-endpoint=""
                     data-msg-ok="Thank you. We will reply with availability."
+                    data-msg-demo="This is a demo, so nothing was sent."
                     data-msg-invalid="Please enter a valid email and an arrival date."
                     data-msg-error="We could not send it. Please try again.">
                 <div class="form__row">
@@ -176,7 +179,7 @@
                   <label class="field"><span>Nights</span>
                     <select name="nights"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
                   </label>
-                  <label class="field field--email"><span>Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+                  <label class="field field--email"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
                 </div>
                 <button type="submit" class="btn btn--primary">Request availability</button>
                 <p class="form__msg" id="form-msg" role="status" aria-live="polite"></p>
@@ -189,7 +192,8 @@
   </main>
 
   <footer class="footer">
-    <p>© <span id="year"></span> Faro Azul · Fictional demo project. Images are code-generated placeholders.</p>
+    <p class="footer__brand">Faro <em>Azul</em></p>
+    <p>© <span id="year"></span> · Faro Azul is a fictional hotel, made as a design demo.</p>
     <a href="#parada-1">Back to top</a>
   </footer>
 </body>

@@ -219,9 +219,18 @@ explícitos (no `clearProps`) y estado inicial puesto al crear los spans.
 
 **Sin material todavía**: `python3 scripts/placeholders.py assets/img "Llegada" "El grano" …
 --color "#hex-acento" --bg "#hex-fondo"` crea `parada-N-{1920,960}.{webp,jpg}` con el sujeto a
-la derecha y la etiqueta dentro de la zona segura. En un celular vertical `object-fit: cover`
+la derecha y la etiqueta dentro de la zona segura. Son de relleno: llevan "PLACEHOLDER"
+escrito, una marca EXIF que `verificar.cjs` detecta (✗ salvo con `--borrador`) y dejan
+`PLACEHOLDERS.txt` con lo que falta. No se entregan ni se graban en demos. En un celular vertical `object-fit: cover`
 muestra solo ~⅓ del ancho de una imagen 16:9 alrededor de `--focus-x`: lo importante del
 fotograma debe caber en esa franja.
+
+**Imágenes reales** (fotos, renders): recorta a 16:9 y exporta `parada-N-{1920,960}.{webp,jpg}`
+(webp q 70–78, jpg q 74–80 progresivo). El primer fotograma es el LCP: debe pesar < 250 KB en
+webp a 1920; si el follaje o el agua lo inflan, un desenfoque gaussiano de 0.5 px antes de
+codificar baja ~25 % sin que se note bajo el velo. Precárgalo con `<link rel="preload" as="image"
+imagesrcset>`; el resto `loading="lazy" fetchpriority="low"`. Ajusta `--focus-x` por fotograma
+según dónde esté lo importante de cada foto (en celular solo se ve ~⅓ del ancho).
 
 **Imágenes**: un fotograma por parada, misma cámara y misma luz, con espacio vacío del
 lado del texto. Si se generan con IA: crea primero la imagen "final" (la más completa) y

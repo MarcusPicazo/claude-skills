@@ -11,7 +11,7 @@ Pages as is.
 
 The included template is an example: the layers of the Earth.
 
-![Demo: the inner solar system example. The model is dragged to turn it, Earth is tapped and its info panel opens with data and source, then a quiz question is answered by tapping Mercury on the model.](../docs/demos/experiencia-3d-educativa.gif)
+![Demo: 3D explorer of the inner solar system: the camera glides in over a starfield to the glowing Sun and the planets with their orbits; the time slider is dragged to one year and the planets go around leaving trails; Earth is tapped, the camera flies to it and its info panel opens with data and source; then a quiz question is answered by tapping Mercury on the model.](../docs/demos/experiencia-3d-educativa.gif)
 
 Example built with this skill: [`examples/experiencia-3d-educativa/`](../examples/experiencia-3d-educativa/).
 
@@ -81,7 +81,7 @@ el CDN o WebGL. Se publica tal cual en GitHub Pages.
 
 La plantilla incluida es un ejemplo: las capas de la Tierra.
 
-![Demostración: el ejemplo del sistema solar interior. Se arrastra el modelo para girarlo, se toca la Tierra y se abre su panel con datos y fuente, y luego se responde una pregunta del quiz tocando Mercurio en el modelo.](../docs/demos/experiencia-3d-educativa.gif)
+![Demostración: explorador 3D del sistema solar interior: la cámara llega sobre un fondo de estrellas hasta el Sol brillante y los planetas con sus órbitas; se arrastra el control de tiempo hasta un año y los planetas giran dejando una estela; se toca la Tierra, la cámara vuela hasta ella y se abre su panel con datos y fuente; luego se responde una pregunta del quiz tocando Mercurio en el modelo.](../docs/demos/experiencia-3d-educativa.gif)
 
 Ejemplo hecho con esta skill: [`examples/experiencia-3d-educativa/`](../examples/experiencia-3d-educativa/).
 
