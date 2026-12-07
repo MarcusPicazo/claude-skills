@@ -163,11 +163,26 @@
     </section>
 
     <!-- ============ FRASES FIJADAS (promo) ============
-         Opcional: <video data-promo-video muted playsinline preload="none" src="video/promo.mp4"></video>
-         dentro de .promo__stage para que avance con el scroll (references/efectos.md §Promo). -->
+         Video OBLIGATORIO (SKILL.md §2.4), como en apptaylor.com: una tarjeta 16:9 con el video al
+         centro y, detrás, el mismo cuadro difuminado, saturado y oscurecido que llena la sección
+         (main.js copia cada cuadro a dos canvas, como Taylor). Encima, un degradado del color de marca, más fuerte arriba y
+         abajo, y las frases, que cambian con el scroll. El fondo se desvanece en los bordes para
+         entrar y salir sin corte recto. Con movimiento reducido o sin JS se ve el poster.
+         video/promo.mp4: 16:9, ~8 s, H.264 a 1920 px, sin audio, < 4 MB. -->
     <section class="promo" data-promo aria-label="[Cómo funciona en 4 tiempos]">
       <div class="promo__stage">
-        <div class="promo__glow" aria-hidden="true"></div>
+        <div class="promo__backdrop" aria-hidden="true">
+          <div class="promo__blur" style="--poster: url('video/promo-poster.jpg')"><canvas data-promo-bg width="160" height="90"></canvas></div>
+          <div class="promo__glow"></div>
+        </div>
+        <div class="promo__frame" aria-hidden="true" style="--poster: url('video/promo-poster.jpg')">
+          <video data-promo-video data-bgvideo autoplay muted loop playsinline preload="auto" poster="video/promo-poster.jpg">
+            <!-- Opcional (SKILL.md §2.4): <source src="video/promo-movil.mp4" media="(max-width: 767px)" type="video/mp4"> -->
+            <source src="video/promo.mp4" type="video/mp4">
+          </video>
+          <canvas data-promo-canvas></canvas>
+          <div class="promo__shade"></div>
+        </div>
         <h2 class="promo__text" data-promo-step data-es="[Paso 1.]" data-en="[Step 1.]">[Paso 1.]</h2>
         <h2 class="promo__text" data-promo-step data-es="[Paso 2.]" data-en="[Step 2.]">[Paso 2.]</h2>
         <h2 class="promo__text" data-promo-step data-es="[Paso 3.]" data-en="[Step 3.]">[Paso 3.]</h2>
@@ -212,18 +227,6 @@
     <!-- ============ MANIFIESTO ============ -->
     <section class="statement" data-statement>
       <div class="statement__stage">
-        <!-- Video de fondo (manifiesto): OBLIGATORIO (SKILL.md §2.4). Misma receta que el hero de
-             apptaylor.com: autoplay + muted + loop + playsinline, a sangre completa y debajo de
-             capas que lo oscurecen para que el texto se lea. El poster se ve mientras carga, si el
-             video falta y con movimiento reducido (main.js §Videos de fondo).
-             video/manifiesto.mp4: 16:9, ~8 s, H.264 a 1920 px, sin audio, < 4 MB. -->
-        <div class="bgvideo bgvideo--statement" aria-hidden="true" style="--poster: url('video/manifiesto-poster.jpg')">
-          <video class="bgvideo__media" data-bgvideo autoplay muted loop playsinline preload="auto" poster="video/manifiesto-poster.jpg">
-            <source src="video/manifiesto.mp4" type="video/mp4">
-          </video>
-          <div class="bgvideo__tint"></div>
-          <div class="bgvideo__vignette"></div>
-        </div>
         <div class="statement__wrap">
           <p class="statement__text" data-statement-text data-es="[Una frase de misión de 15 a 25 palabras que podría ir en una pared.]" data-en="[A 15 to 25 word mission sentence that could hang on a wall.]">[Una frase de misión de 15 a 25 palabras que podría ir en una pared.]</p>
         </div>
