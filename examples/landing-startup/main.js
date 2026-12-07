@@ -519,12 +519,16 @@
     statementTL?.scrollTrigger?.kill(); statementTL?.kill();
     buildStatement();
     const wrap = $('.statement__wrap', sec);
+    const bg = $('.bgvideo', sec);
     gsap.set(wrap, { scale: 1, opacity: 1 });
+    if (bg) gsap.set(bg, { opacity: 1 });
     statementTL = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 1.3 } });
     statementTL.to($$('.c', statementEl), { opacity: 1, y: 0, stagger: .02, ease: 'power2.out', duration: 3 })
       .to(wrap, { scale: 1, duration: 1.5 })
       .to(wrap, { scale: 60, ease: 'power4.in', duration: 4 })
       .to(wrap, { opacity: 0, ease: 'power2.in', duration: 2 }, '<');
+    // Ya sin frase, el video se apaga con el scroll para que la sección salga sin un corte recto.
+    if (bg) statementTL.to(bg, { opacity: 0, ease: 'none', duration: 1.5 });
   };
 
   // Espiral 3D de palabras — mismas medidas que apptaylor.com (js/animations.js):

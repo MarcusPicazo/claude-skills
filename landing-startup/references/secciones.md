@@ -31,7 +31,8 @@ wordmark en escritorio y móvil; la izquierda lleva la etiqueta y la frase de va
   frase de valor en itálica ≤ 25 palabras.
 - **Fondo**: video propio a sangre completa (`video/hero.mp4` + poster), tenue y en gris
   como en Taylor (SKILL.md §2.4).
-- **Centro — mockup del celular** (HTML + SVG, inclinado −5° que se endereza en hover).
+- **Centro — mockup del celular** (HTML + SVG, inclinado −5° que se endereza en hover;
+  su ancho también se limita por el alto de la pantalla para que quepa entero en laptops de 720 px).
   Muestra **la pantalla principal del producto del usuario**: lo que ve al abrir la app
   (pregúntaselo). La plantilla trae una estructura genérica que se adapta:
   - Arriba: saludo con contexto ("Hola, depto. 4B") y un icono en círculo de vidrio

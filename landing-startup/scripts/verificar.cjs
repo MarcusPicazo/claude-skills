@@ -49,7 +49,12 @@ fs.mkdirSync(outDir, { recursive: true });
     // (ReadPixels); no vienen de la página.
     page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GL Driver Message/.test(m.text())) issues.push(`consola ${m.type()}: ${m.text()}${/Failed to load resource/.test(m.text()) && m.location()?.url ? ` (${m.location().url})` : ''}`); });
     page.on('pageerror', (e) => issues.push(`excepción: ${e.message}`));
-    page.on('requestfailed', (r) => issues.push(`petición fallida: ${r.url()} (${r.failure()?.errorText})`));
+    // Chrome corta y vuelve a pedir por rangos los <video> (al pausar, al cambiar de fuente): ese
+    // ERR_ABORTED de un medio es normal. Si el archivo no existe, sale como HTTP 404.
+    page.on('requestfailed', (r) => {
+      if (r.resourceType() === 'media' && /ERR_ABORTED/.test(r.failure()?.errorText || '')) return;
+      issues.push(`petición fallida: ${r.url()} (${r.failure()?.errorText})`);
+    });
     page.on('response', (r) => { if (r.status() >= 400) issues.push(`HTTP ${r.status()}: ${r.url()}`); });
     // Imágenes de relleno: se revisan los bytes de cada imagen que carga la página.
     const rellenoImg = new Set();

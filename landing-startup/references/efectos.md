@@ -49,6 +49,10 @@ blanco 12 %, sombra. Transición .6 s `cubic-bezier(.16,1,.3,1)`.
 - Timeline scrub 1.3: letras a 1 (stagger .02, duración 3) → pausa (1.5) → `scale: 60`
   `power4.in` (4) con `opacity: 0` `power2.in` (2) arrancando junto (`'<'`).
 - Al cambiar de idioma: reconstruir y **matar y recrear** el timeline.
+- Video de fondo (obligatorio, SKILL.md §2.4) en el escenario sticky: borde superior
+  desvanecido con `mask-image` (queda bajo la nav) y, al final del timeline, ya sin frase,
+  `opacity: 0` en el video (duración 1.5): la sección sale fundida con el fondo, sin el corte
+  recto que deja un escenario oscuro al despegarse.
 
 ## 6. Entradas por sección (cada una distinta)
 

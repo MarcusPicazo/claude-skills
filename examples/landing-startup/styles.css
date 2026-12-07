@@ -276,7 +276,7 @@ h1, h2, h3, h4, h5, p { margin: 0; }
   box-shadow: 0 30px 60px rgb(0 0 0 / .4), inset 0 0 20px rgb(255 255 255 / .1);
   transition: transform .7s var(--ease-out);
 }
-@media (min-width: 960px) { .phone { --w: min(26rem, 32vw); transform: rotate(-5deg); } .phone:hover { transform: rotate(0); } }
+@media (min-width: 960px) { .phone { --w: min(26rem, 32vw, calc((100svh - 9rem) * 9 / 16)); transform: rotate(-5deg); } .phone:hover { transform: rotate(0); } }
 .phone__top { position: relative; display: flex; justify-content: space-between; margin-top: 1rem; }
 .phone__icon { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .22); }
 .phone__sheet { position: relative; display: flex; flex-direction: column; gap: .8rem; padding: 1.1rem; border-radius: 1.5rem; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .22); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); margin-bottom: .75rem; }
@@ -400,7 +400,13 @@ h1, h2, h3, h4, h5, p { margin: 0; }
 .bgvideo--hero .bgvideo__media { opacity: .2; mix-blend-mode: screen; filter: contrast(1.25) grayscale(1); }
 .bgvideo--hero .bgvideo__tint { background: linear-gradient(transparent, color-mix(in srgb, var(--brand) 10%, transparent), transparent); }
 .bgvideo--hero .bgvideo__vignette { background: radial-gradient(circle, transparent 20%, #000 150%); }
-.bgvideo--statement { background-color: var(--brand-deep); }
+.bgvideo--statement {
+  background-color: var(--brand-deep);
+  /* Borde superior desvanecido (queda bajo la nav) para entrar sin corte recto; al salir, el
+     timeline del manifiesto apaga el video después de la frase (main.js §Manifiesto). */
+  -webkit-mask-image: linear-gradient(transparent, #000 14%);
+  mask-image: linear-gradient(transparent, #000 14%);
+}
 .bgvideo--statement .bgvideo__media { opacity: .75; }
 .bgvideo--statement .bgvideo__tint { background: linear-gradient(rgb(0 0 0 / .45), rgb(0 0 0 / .45)), linear-gradient(var(--brand-deep), transparent 30%, transparent 70%, var(--brand-deep)); }
 .bgvideo--statement .bgvideo__vignette { background: radial-gradient(circle, transparent 30%, rgb(0 0 0 / .55) 120%); }

@@ -10,7 +10,7 @@ phone mockup, pinned phrases, ecosystem bento, mission statement, the problem, t
 B2B, 3D word spiral, traction, team, downloads and Data Room. Texts in Spanish and English,
 switchable without reloading.
 
-![Scrolling through the landing page of Brizna, a fictional neighborhood compost app, over a deep green animated background: a three-column hero with “Composta sin vueltas”, a drawn phone mockup tracing a cargo bike’s route and the giant “brizna” wordmark; pinned phrases about the four steps of the service; the ecosystem bento; a mission sentence that lights up and zooms past; problem cards whose figures stay as “[PENDIENTE: cifra + fuente]”; the B2B section; a 3D spiral of words; generic team cards with an initial instead of a photo; and the download section with demo accounts still pending, ending on the Data Room.](../../docs/demos/landing-startup.gif)
+![Scrolling through the landing page of Brizna, a fictional neighborhood compost app, over a deep green animated background: a three-column hero with “Composta sin vueltas”, a drawn phone showing the app’s main screen with demo data (“Tu cubeta” 70 % full, next bike pickup Thursday 8:00–9:00, a “Pedir recolección” button and the garden the compost goes to) and the giant “brizna” wordmark; pinned phrases about the four steps of the service; the ecosystem bento; a mission sentence that lights up and zooms past over a darkened video of sprouts growing out of compost; problem cards whose figures stay as “[PENDIENTE: cifra + fuente]”; the B2B section; a 3D spiral of compost words that stays full from start to end; generic team cards with an initial instead of a photo; and the download section with demo accounts still pending, ending on the Data Room.](../../docs/demos/landing-startup.gif)
 
 **Open it:** double-click `index.html` (no build, no server needed). GSAP, ScrollTrigger, Lenis and
 the Inter font load from pinned CDN versions, so it needs internet; without them the page still
@@ -24,14 +24,13 @@ their sources, the traction counters with their cut-off date and the demo accoun
 exists to link to. The only live link is the Data Room’s “Código de este ejemplo”, which points to
 this folder.
 
-> The GIF above is from the previous version (map in the phone, no background videos). It will be
-> re-recorded once the two videos below exist.
-
-**Videos still missing (required):** `video/hero.mp4` and `video/manifiesto.mp4`. Their `<video>` tags
-are already in place with temporary posters (`video/hero-poster.jpg`, `video/manifiesto-poster.jpg`,
-plain green gradients). Generate them in Gemini (Veo) with the prompts below, compress them as in
-[`SKILL.md` §2.4](../../landing-startup/SKILL.md) (H.264, no audio, 1920 px, under 4 MB) and replace
-the posters with each video's first frame. Don't publish it without them.
+**Background videos:** the manifesto video is in place: generated in Gemini (Veo) from a 1280×720,
+10 s clip, compressed to `video/manifiesto.mp4` (H.264, 1920 px, no audio, 2.2 MB) and
+`video/manifiesto-movil.mp4` (1080 px, 0.9 MB, served below 768 px), with `video/manifiesto-poster.jpg`
+taken at 7.5 s. **Still missing:** `video/hero.mp4`. Its `<video>` is in place with a temporary
+poster (`video/hero-poster.jpg`, a plain green gradient). Generate it with the hero prompt below,
+compress it as in [`SKILL.md` §2.4](../../landing-startup/SKILL.md) and replace the poster with one of
+its frames. Don't publish it without it.
 
 <details><summary>Gemini prompts for Brizna</summary>
 
@@ -59,12 +58,12 @@ no watermarks, no UI, no people. Photorealistic, macro lens, light film grain. N
 </details>
 
 **Checker:** `landing-startup/scripts/verificar.cjs` runs in the three modes (normal, `--reduced`,
-`--nojs`) at 1440 px and 375 px, and its only ✗ is the missing videos.
+`--nojs`) at 1440 px and 375 px, and its only ✗ is the missing hero video.
 
 **Decisions made by default:** brand green `#17694A` (white text 6.6:1, and 5.1:1 at 82 % white),
 because the brighter `#2FA36B` gives only 3.2:1; shader tones `#0C4430` / `#17694A` / `#2E8F63` and
 pastel `#C8F1DA`; Inter / system stack as in the template; Spanish as the default language; no
-promo video in the pinned phrases (the hero and manifesto videos are pending, see above); the phone
+promo video in the pinned phrases (the hero video is still pending, see above); the phone
 mockup shows the app's main screen with demo data, marked “DATOS DE DEMO”: “Tu cubeta” 70 % full, the
 next bike pickup on Thursday 8:00–9:00, a “Pedir recolección” button and the neighborhood garden the
 compost goes to (“Huerto Los Fresnos (demo)”, a made-up name); the spiral uses 12 compost words
@@ -99,23 +98,22 @@ sus fuentes, los contadores de tracción con su fecha de corte y las cuentas dem
 existe nada a qué enlazar. El único enlace vivo es "Código de este ejemplo" en el Data Room, que
 apunta a esta carpeta.
 
-> El GIF de arriba es de la versión anterior (mapa en el celular, sin videos de fondo). Se vuelve a
-> grabar cuando existan los dos videos.
-
-**Faltan los videos (obligatorios):** `video/hero.mp4` y `video/manifiesto.mp4`. Sus `<video>` ya
-están puestos con posters provisionales (`video/hero-poster.jpg`, `video/manifiesto-poster.jpg`,
-degradados verdes). Genéralos en Gemini (Veo) con los prompts de arriba (sección en inglés),
-comprímelos como dice [`SKILL.md` §2.4](../../landing-startup/SKILL.md) (H.264, sin audio, 1920 px,
-menos de 4 MB) y cambia los posters por el primer cuadro de cada video. No se publica sin ellos.
+**Videos de fondo:** el del manifiesto ya está: se generó en Gemini (Veo) como un clip de 1280×720 y
+10 s, y se comprimió en `video/manifiesto.mp4` (H.264, 1920 px, sin audio, 2.2 MB) y
+`video/manifiesto-movil.mp4` (1080 px, 0.9 MB, se usa por debajo de 768 px), con el poster
+`video/manifiesto-poster.jpg` sacado del segundo 7.5. **Falta** `video/hero.mp4`: su `<video>` ya está
+puesto con un poster provisional (`video/hero-poster.jpg`, un degradado verde). Genéralo con el prompt
+del hero (sección en inglés), comprímelo como dice [`SKILL.md` §2.4](../../landing-startup/SKILL.md) y
+cambia el poster por uno de sus cuadros. No se publica sin él.
 
 **Verificador:** `landing-startup/scripts/verificar.cjs` corre en los tres modos (normal,
-`--reduced`, `--nojs`) a 1440 px y 375 px, y su única ✗ es la de los videos que faltan.
+`--reduced`, `--nojs`) a 1440 px y 375 px, y su única ✗ es la del video del hero que falta.
 
 **Decisiones por defecto:** verde de marca `#17694A` (texto blanco 6.6:1, y 5.1:1 con el blanco al
 82 %), porque el verde más brillante `#2FA36B` solo da 3.2:1; tonos del shader `#0C4430` /
 `#17694A` / `#2E8F63` y pastel `#C8F1DA`; Inter / pila del sistema como en la plantilla; español como
-idioma por defecto; sin video en las frases fijadas (los del hero y el manifiesto están
-pendientes, ver arriba); el celular muestra la pantalla principal de la app con datos de demo,
+idioma por defecto; sin video en las frases fijadas (el del hero sigue
+pendiente, ver arriba); el celular muestra la pantalla principal de la app con datos de demo,
 marcados "DATOS DE DEMO": "Tu cubeta" al 70 %, la próxima recolección en bici el jueves de 8:00 a
 9:00, el botón "Pedir recolección" y el huerto de la colonia al que va la composta ("Huerto Los
 Fresnos (demo)", nombre inventado); la espiral usa 12 palabras de composta y los iconos heredados
