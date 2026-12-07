@@ -70,14 +70,39 @@ Desplazamientos ≤ 60 px en horizontal (en móvil se sale del ancho; `main` lle
 
 ## 7. Espiral 3D
 
-- 35 palabras en `rotateY(i·35°) translateZ(r) translateY(i·gap − mitad)`; r = 380 (180
-  en móvil), gap = 42 px (34 en móvil): ~1.5 vueltas por pantalla.
-- Recorrido vertical = `±(mitad − 6·gap)`: entra con las primeras palabras al centro y
-  sale con las últimas. **Error del sitio original**: un recorrido fijo de −3000 px con una
-  espiral de 3150 px que empieza centrada deja vacía la segunda mitad de la sección.
-- `rotationY: -720`, `ease: 'none'`, scrub 2.4 (mucha inercia: es decorativa).
-- Alterna relleno y contorno (`-webkit-text-stroke: 1.5px`). Viñeta radial al
-  `--brand-deep` para que las palabras se pierdan en los bordes.
+Medidas exactas de apptaylor.com (`js/animations.js`, `index.html`); no las cambies:
+
+- Sección 400 vh con escenario sticky de una pantalla, `overflow: hidden`,
+  `perspective: 1200px`; anillo a pantalla completa con `transform-style: preserve-3d`.
+- Palabra *i*: `translate(-50%,-50%) rotateY(i·35°) translateZ(r) translateY(i·90 − 1575)`,
+  r = 380 px (180 si `innerWidth < 768`). 1575 = 35·45, el centrado original.
+- Letra 36 px (72 px desde 768 px), peso 800, `letter-spacing: -.05em`; las pares en blanco
+  80 %, las nones solo contorno blanco 60 % (`-webkit-text-stroke` 1 px / 2 px).
+- `gsap.to(anillo, { rotationY: -720, y: -3000 (−2000 en móvil), ease: 'none' })` con
+  ScrollTrigger `top top` → `bottom bottom`, scrub 2.4.
+- Viñeta radial `transparent 20%` → color de marca `120%`.
+- 12 palabras por idioma, repetidas en orden.
+
+Tres defectos del original y cómo se arreglan **sin cambiar cómo se ve**:
+
+1. **Se vacía a la mitad.** Taylor crea 35 palabras (i = 0…34): las ~12 primeras nunca
+   entran a cuadro y la última sale del centro al 50 % del recorrido. La plantilla usa la
+   misma fórmula pero recorre *i* desde la primera que toca la pantalla al 0 % hasta la
+   última que la toca al 100 %: `desde = ⌈(1575 − alcance) / 90⌉`,
+   `hasta = ⌊(1575 + recorrido + alcance) / 90⌋`, con `alcance = alto/2 + 180`. Resultan
+   ~47 palabras en escritorio y ~34 en celular, y cada cuadro coincide con el de Taylor
+   donde Taylor tiene palabras. (Achicar la separación o el recorrido, como se intentó
+   antes, aplasta la espiral y deja de parecerse.)
+2. **Palabras en espejo.** Sin `backface-visibility` las que pasan por detrás se leen al
+   revés. Cada palabra lleva dos caras con `backface-visibility: hidden`: la de enfrente y
+   otra girada 180° (`rotateY(180deg)`), así se lee al derecho desde ambos lados y la
+   densidad es la misma.
+3. **Palabras detrás de la nav.** `mask-image` en el escenario: transparente hasta el borde
+   inferior de la nav (`--nav-clear`: 5.75 rem; 6.5 rem desde 960 px) y opaco 3.5 rem
+   después. Va en el escenario (que solo da la perspectiva), no en el anillo: una máscara
+   en el elemento `preserve-3d` lo aplana.
+
+Se reconstruye al cambiar de idioma y al cambiar el ancho (o el alto en escritorio).
 
 ## 8. Contadores y red de partículas
 

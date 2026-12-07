@@ -28,6 +28,17 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const reduced = root.classList.contains('reduced');
   const finePointer = matchMedia('(pointer: fine)').matches;
+
+  // Videos de fondo (hero y manifiesto). Llevan autoplay en el HTML para que se vean aun sin
+  // JS; aquí solo: con movimiento reducido se detienen y queda el poster, y fuera de pantalla
+  // se pausan para no gastar batería decodificando algo que nadie ve.
+  $$('[data-bgvideo]').forEach((v) => {
+    if (reduced) { v.autoplay = false; v.pause(); v.preload = 'none'; return; }
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+    }, { rootMargin: '25% 0px' }).observe(v.closest('section') || v);
+  });
   let lang = root.dataset.lang || root.lang || 'es';
   let lenis = null;
   let suppressST = false; // ver §7: saltos del menú
@@ -516,8 +527,19 @@
       .to(wrap, { opacity: 0, ease: 'power2.in', duration: 2 }, '<');
   };
 
-  // Espiral 3D de palabras
-  let spiralTween = null;
+  // Espiral 3D de palabras — mismas medidas que apptaylor.com (js/animations.js):
+  // cada palabra sube 90 px y gira 35° respecto a la anterior, radio 380 px (180 en
+  // celular), perspectiva 1200 px, y en toda la sección el anillo da 2 vueltas (-720°)
+  // y sube 3000 px (2000 en celular) con scrub 2.4.
+  // Dos arreglos que no cambian cómo se ve:
+  //  · Taylor crea 35 palabras centradas en 0: las de arriba nunca entran a cuadro y
+  //    las de abajo se acaban a la mitad del recorrido (la segunda mitad quedaba
+  //    vacía). Aquí se crean solo las que pasan por pantalla, de la primera visible al
+  //    0 % hasta la última visible al 100 % (≈47 en escritorio, ≈34 en celular), con la
+  //    misma fórmula de altura y giro: cada cuadro es el de Taylor, pero nunca vacío.
+  //  · Cada palabra tiene dos caras (la de atrás girada 180°), así que la que pasa por
+  //    detrás del cilindro se lee al derecho en vez de verse en espejo.
+  let spiralTween = null, spiralW = 0;
   const initSpiral = () => {
     const sec = $('[data-spiral]'), ring = $('[data-spiral-ring]');
     if (!sec || !ring) return;
@@ -525,24 +547,33 @@
     const words = (sec.getAttribute(`data-words-${lang}`) || '').split('|').filter(Boolean);
     if (!words.length) return;
     ring.innerHTML = '';
-    const total = 35, radius = isMobile() ? 180 : 380, gap = isMobile() ? 34 : 42; // ~1.5 vueltas por pantalla
-    const half = (total * gap) / 2;
-    for (let i = 0; i < total; i++) {
+    spiralW = innerWidth;
+    const mobile = isMobile();
+    const radius = mobile ? 180 : 380, step = 90, turn = 35, travel = mobile ? 2000 : 3000;
+    const center = 35 * 45;                    // el centrado original de Taylor (35 palabras)
+    const reach = innerHeight / 2 + 2 * step;  // media pantalla + margen para la palabra que entra
+    const from = Math.ceil((center - reach) / step), to = Math.floor((center + travel + reach) / step);
+    for (let i = from; i <= to; i++) {
       const el = document.createElement('span');
       el.className = 'spiral__word' + (i % 2 ? ' spiral__word--outline' : '');
-      el.textContent = words[i % words.length];
-      el.style.transform = `translate(-50%,-50%) rotateY(${i * 35}deg) translateZ(${radius}px) translateY(${i * gap - half}px)`;
+      const text = words[((i % words.length) + words.length) % words.length];
+      el.innerHTML = '<span class="spiral__face"></span><span class="spiral__face spiral__face--back"></span>';
+      el.children[0].textContent = el.children[1].textContent = text;
+      el.style.transform = `translate(-50%,-50%) rotateY(${i * turn}deg) translateZ(${radius}px) translateY(${i * step - center}px)`;
       ring.appendChild(el);
     }
-    // El recorrido vertical cubre la altura de la espiral: entra con las primeras
-    // palabras al centro y sale con las últimas. Con un recorrido fijo (-3000) que no
-    // coincide con la altura, la segunda mitad de la sección queda vacía.
-    const travel = half - 6 * gap;
-    spiralTween = gsap.fromTo(ring, { rotationY: 0, y: travel }, {
+    gsap.set(ring, { rotationY: 0, y: 0 });
+    spiralTween = gsap.to(ring, {
       rotationY: -720, y: -travel, ease: 'none',
       scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 2.4 }
     });
   };
+  // El radio, el recorrido y cuántas palabras hacen falta dependen del ancho y del alto.
+  let spiralRt;
+  addEventListener('resize', () => {
+    clearTimeout(spiralRt);
+    spiralRt = setTimeout(() => { if (innerWidth !== spiralW || !isMobile()) { initSpiral(); ScrollTrigger.refresh(); } }, 250);
+  });
 
   initStatement();
   initSpiral();

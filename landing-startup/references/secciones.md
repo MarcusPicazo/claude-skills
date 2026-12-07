@@ -29,17 +29,37 @@ wordmark en escritorio y móvil; la izquierda lleva la etiqueta y la frase de va
 
 - **Izquierda**: píldora ("Tecnología de punta"), claim en 2 líneas ("MOVILIDAD / SEGURA"),
   frase de valor en itálica ≤ 25 palabras.
-- **Centro — mockup del celular** (HTML + SVG, inclinado −5° que se endereza en hover):
-  - Fondo: retícula y 2–3 curvas finas al 25 % (un "mapa" abstracto).
-  - Una ruta: trazo punteado blanco + tramo recorrido en el color de marca con brillo.
-  - Un objeto del producto (en Taylor, el auto visto desde arriba) con un pulso.
-  - Una burbuja de dato ("2 min") sobre el destino.
-  - Arriba: avatar y escudo en círculos de vidrio.
-  - Abajo: *bottom sheet* de vidrio con la pregunta principal de la app ("¿A dónde vamos,
-    Taylor?"), un campo de búsqueda con punto del color de marca y 2 accesos rápidos.
-  - Cámbialo por la pantalla principal de **tu** app: un dashboard (3 barras + 1 cifra),
-    un chat (3 burbujas), una lista (3 pendientes). Siempre dibujado, nunca una captura
-    borrosa, y con `aria-hidden="true"` + una descripción en `.sr-only`.
+- **Fondo**: video propio a sangre completa (`video/hero.mp4` + poster), tenue y en gris
+  como en Taylor (SKILL.md §2.4).
+- **Centro — mockup del celular** (HTML + SVG, inclinado −5° que se endereza en hover).
+  Muestra **la pantalla principal del producto del usuario**: lo que ve al abrir la app
+  (pregúntaselo). La plantilla trae una estructura genérica que se adapta:
+  - Arriba: saludo con contexto ("Hola, depto. 4B") y un icono en círculo de vidrio
+    (avisos, perfil).
+  - Chip **"DATOS DE DEMO"**: todo lo del celular es ilustrativo y así se marca.
+  - Tarjeta de estado: un visual dibujado (anillo, cubeta, barra, gráfica pequeña) + la
+    etiqueta y el valor que más le importan al usuario.
+  - Hoja de vidrio abajo: "lo que sigue" (fecha, hora, detalle), **el botón principal** y
+    un renglón de contexto (a dónde va, quién lo atiende).
+  - Siempre dibujado, nunca una captura borrosa; `aria-hidden="true"` + descripción en
+    `.sr-only` que diga que son datos de demostración.
+
+  **Qué poner según el tipo de producto** (los valores son estados de demo, no cifras del
+  negocio):
+
+  | Tipo | Dato que manda (tarjeta) | Lo que sigue (hoja) | Botón principal |
+  |---|---|---|---|
+  | **Movilidad** (transporte, viajes) | El mapa de Taylor: retícula y curvas al 25 %, ruta punteada con el tramo recorrido, el vehículo con un pulso, burbuja "2 min" | "¿A dónde vamos?" + buscador + 2 accesos (Casa, Trabajo) | Pedir viaje |
+  | **Logística** (envíos, paquetería) | Envío en curso: barra de 4 etapas (recibido → en ruta → en reparto → entregado) y guía `#DEMO-0042` | Llega hoy entre 14:00 y 16:00 · repartidor asignado | Rastrear envío |
+  | **Salud** (citas, medicamentos) | Anillo de tomas de la semana (5/7) | Próxima toma: 20:00 · nombre genérico del medicamento · o próxima cita con especialidad | Confirmar toma |
+  | **Educación** | Progreso del curso (anillo 40 %) + racha de días | Lección del día: título y duración (12 min) | Continuar |
+  | **Finanzas** | Saldo disponible (demo) + barra de gasto del mes contra presupuesto | Últimos 3 movimientos o próximo pago | Transferir / Pagar |
+  | **Sustentabilidad** (reciclaje, composta, energía) | Nivel de la cubeta o del contenedor, o consumo de hoy | Próxima recolección (día, hora, cómo llega) + a dónde va lo recolectado | Pedir recolección |
+  | **Comida** (pedidos, restaurantes) | Pedido en preparación: etapas (recibido → cocinando → en camino) + tiempo estimado | Platillo y restaurante, repartidor | Ver pedido |
+  | **B2B / SaaS** (tableros) | 1 cifra grande + 3 barras de la semana | 3 pendientes o alertas | Abrir reporte |
+
+  El mapa con ruta **solo** va en productos de movilidad. En cualquier otro, delata que la
+  página se copió de Taylor.
 - **Derecha**: wordmark gigante (`clamp(4.5rem, 9vw, 7rem)`), CTA principal ("Descarga la
   app" → `#descarga`) y secundario ("Descubre más" → siguiente sección), y 2 sellos en
   mayúsculas separados por un punto ("C5 Integrado · 100 % Verificado"). Los sellos son
@@ -70,6 +90,10 @@ el scroll y luego la cámara la atraviesa (zoom ×60). "No construimos una aplic
 Diseñamos un ecosistema de seguridad absoluto, donde cada trayecto es un manifiesto de
 libertad."
 
+Detrás, **siempre**, un video propio (`video/manifiesto.mp4` + poster) oscurecido para que
+la frase se lea: una imagen lenta y emocional de la misión, sin texto ni logos. Si no hay,
+el prompt para generarlo está en SKILL.md §2.4.
+
 ## El problema
 
 - Etiqueta "EL PROBLEMA", titular con la última palabra en degradado blanco → 40 %.
@@ -99,8 +123,11 @@ para qué momento. 3 tarjetas de caso de uso. Botón "Asóciate con nosotros" a 
 
 ## Espiral 3D
 
-10–12 palabras de marca en mayúsculas por idioma (SEGURIDAD, CONFIANZA, LIBERTAD…),
-repetidas hasta 35 elementos, alternando relleno y contorno. Decorativa: `aria-hidden`.
+12 palabras en mayúsculas por idioma, del mundo del producto (en Taylor: SEGURIDAD,
+CONFIANZA, LIBERTAD… porque es movilidad segura; en una app de composta: COMPOSTA, HUERTO,
+SEMILLA…), con el nombre del producto entre ellas. Se repiten en orden, alternando relleno
+y contorno. Decorativa: `aria-hidden`. Palabras cortas (≤ 12 letras) para que no se corten
+a 375 px.
 
 ## Tracción
 
