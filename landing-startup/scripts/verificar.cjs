@@ -8,6 +8,7 @@
      ✗ contadores [data-count-to] cuyo HTML no trae el número real (o que no son PENDIENTE);
      ✗ cifras (.num) en una tarjeta sin su .source;
      ✗ texto de relleno visible: PLACEHOLDER, lorem ipsum, "texto de ejemplo";
+     ✗ manifiesto (y hero) sin <video> con archivo existente y poster existente (obligatorio);
      · lista los [PENDIENTE: …] visibles y los botones deshabilitados ("próximamente").
    Guarda capturas en <salida>/ para revisarlas a ojo (que no truene no significa que se vea bien).
 
@@ -46,9 +47,14 @@ fs.mkdirSync(outDir, { recursive: true });
     const issues = [];
     // Los avisos "GL Driver Message" los provoca el propio Chrome sin GPU al tomar capturas
     // (ReadPixels); no vienen de la página.
-    page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GL Driver Message/.test(m.text())) issues.push(`consola ${m.type()}: ${m.text()}`); });
+    page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GL Driver Message/.test(m.text())) issues.push(`consola ${m.type()}: ${m.text()}${/Failed to load resource/.test(m.text()) && m.location()?.url ? ` (${m.location().url})` : ''}`); });
     page.on('pageerror', (e) => issues.push(`excepción: ${e.message}`));
-    page.on('requestfailed', (r) => issues.push(`petición fallida: ${r.url()} (${r.failure()?.errorText})`));
+    // Chrome corta y vuelve a pedir por rangos los <video> (al pausar, al cambiar de fuente): ese
+    // ERR_ABORTED de un medio es normal. Si el archivo no existe, sale como HTTP 404.
+    page.on('requestfailed', (r) => {
+      if (r.resourceType() === 'media' && /ERR_ABORTED/.test(r.failure()?.errorText || '')) return;
+      issues.push(`petición fallida: ${r.url()} (${r.failure()?.errorText})`);
+    });
     page.on('response', (r) => { if (r.status() >= 400) issues.push(`HTTP ${r.status()}: ${r.url()}`); });
     // Imágenes de relleno: se revisan los bytes de cada imagen que carga la página.
     const rellenoImg = new Set();
@@ -177,6 +183,36 @@ fs.mkdirSync(outDir, { recursive: true });
     if (extra.counters.length) issues.push(`contadores sin el número real en el HTML: ${extra.counters.join(', ')}`);
     if (extra.sinFuente.length) issues.push(`cifras sin fuente (.source): ${extra.sinFuente.join(', ')}`);
     if (extra.deshabilitados.length) notes.push(`botones deshabilitados (destino pendiente en DESCARGAS): ${[...new Set(extra.deshabilitados)].join(', ')}`);
+
+    // Videos de fondo obligatorios (SKILL.md §2.4): el manifiesto siempre, y el hero también
+    // (Taylor lleva video ahí). Cada uno necesita un <video> con archivo que exista y un poster
+    // que exista. Las peticiones fallidas de esos mismos archivos se resumen en esta línea.
+    const videos = await page.evaluate(() => [['manifiesto', '[data-statement], .statement'], ['hero', '#hero, .hero']].map(([name, sel]) => {
+      const sec = document.querySelector(sel);
+      if (!sec) return { name, sec: false };
+      const v = sec.querySelector('video');
+      if (!v) return { name, sec: true, video: false };
+      const srcs = [v.getAttribute('src') && v.src, ...[...v.querySelectorAll('source[src]')].map((s) => s.src)].filter(Boolean);
+      const vis = getComputedStyle(v).display !== 'none' && getComputedStyle(v).visibility !== 'hidden';
+      return { name, sec: true, video: true, srcs, poster: v.getAttribute('poster') ? v.poster : '', playing: vis && !v.paused };
+    }));
+    const existe = async (u) => {
+      try { const r = await ctx.request.fetch(u, { method: 'HEAD' }); return r.status() < 400; } catch { return false; }
+    };
+    const faltan = [], urlsFaltantes = [];
+    for (const v of videos) {
+      if (!v.sec) { if (v.name === 'manifiesto') faltan.push('no hay sección de manifiesto'); continue; }
+      if (!v.video) { faltan.push(`${v.name}: sin <video>`); continue; }
+      if (!v.srcs.length) faltan.push(`${v.name}: <video> sin archivo`);
+      for (const u of v.srcs) if (!(await existe(u))) { faltan.push(`${v.name}: falta ${new URL(u).pathname.replace(/^\//, '')}`); urlsFaltantes.push(u); }
+      if (!v.poster) faltan.push(`${v.name}: <video> sin poster`);
+      else if (!(await existe(v.poster))) { faltan.push(`${v.name}: falta el poster ${new URL(v.poster).pathname.replace(/^\//, '')}`); urlsFaltantes.push(v.poster); }
+      if (reduced && v.playing) faltan.push(`${v.name}: con movimiento reducido el video sigue reproduciéndose (debe quedar solo el poster)`);
+    }
+    if (faltan.length) {
+      for (let i = issues.length - 1; i >= 0; i--) if (urlsFaltantes.some((u) => issues[i].includes(u))) issues.splice(i, 1);
+      issues.push(`video de fondo obligatorio — ${faltan.join('; ')}. Sin video no se publica: genera el clip con el prompt de SKILL.md §2.4`);
+    }
 
     const uniq = [...new Set(issues)];
     failed ||= uniq.length > 0;

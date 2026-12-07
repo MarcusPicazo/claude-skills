@@ -87,6 +87,18 @@
 
     <!-- ============ HERO: claim · mockup · wordmark ============ -->
     <section id="hero" class="hero">
+      <!-- Video de fondo (hero): OBLIGATORIO (SKILL.md §2.4). Misma receta que el hero de
+           apptaylor.com: autoplay + muted + loop + playsinline, a sangre completa y debajo de
+           capas que lo oscurecen para que el texto se lea. El poster se ve mientras carga, si el
+           video falta y con movimiento reducido (main.js §Videos de fondo).
+           video/hero.mp4: 16:9, ~8 s, H.264 a 1920 px, sin audio, < 4 MB. -->
+      <div class="bgvideo bgvideo--hero" aria-hidden="true" style="--poster: url('video/hero-poster.jpg')">
+        <video class="bgvideo__media" data-bgvideo autoplay muted loop playsinline preload="auto" poster="video/hero-poster.jpg">
+          <source src="video/hero.mp4" type="video/mp4">
+        </video>
+        <div class="bgvideo__tint"></div>
+        <div class="bgvideo__vignette"></div>
+      </div>
       <div class="hero__veil" aria-hidden="true"></div>
       <div class="hero__content" data-hero-content>
         <div class="hero__left">
@@ -95,36 +107,43 @@
           <p class="hero__value" data-es="Recogemos en bicicleta lo orgánico de tu edificio y lo convertimos en composta para los huertos de tu colonia." data-en="We pick up your building's food scraps by cargo bike and turn them into compost for your neighborhood's gardens.">Recogemos en bicicleta lo orgánico de tu edificio y lo convertimos en composta para los huertos de tu colonia.</p>
         </div>
 
-        <!-- Mockup del celular: HTML + SVG. Cámbialo por la pantalla principal de tu app
-             (references/secciones.md §Hero). Decorativo: la descripción va en .sr-only. -->
+        <!-- Mockup del celular: HTML + SVG con la PANTALLA PRINCIPAL DEL PRODUCTO (lo que ve tu
+             usuario al abrir la app), nunca el mapa de Taylor salvo en productos de movilidad
+             (SKILL.md §1.1, references/secciones.md §Hero). Datos de demo marcados como tales.
+             Decorativo: la descripción va en .sr-only. -->
         <div class="hero__center">
-          <p class="sr-only" data-es="Pantalla principal de la app: un mapa con la ruta de la bici de carga, que llega en 8 minutos, y el botón para agendar una recolección." data-en="App main screen: a map with the cargo bike's route, arriving in 8 minutes, and the button to book a pickup.">Pantalla principal de la app: un mapa con la ruta de la bici de carga, que llega en 8 minutos, y el botón para agendar una recolección.</p>
+          <p class="sr-only" data-es="Pantalla principal de la app con datos de demostración: tu cubeta al 70 %, la próxima recolección en bici el jueves de 8:00 a 9:00, el botón Pedir recolección y el huerto de la colonia que recibe tu composta." data-en="App main screen with demo data: your bucket at 70%, the next bike pickup on Thursday from 8 to 9 a.m., the Request pickup button and the neighborhood garden that gets your compost.">Pantalla principal de la app con datos de demostración: tu cubeta al 70 %, la próxima recolección en bici el jueves de 8:00 a 9:00, el botón Pedir recolección y el huerto de la colonia que recibe tu composta.</p>
           <div class="phone" aria-hidden="true">
-            <svg class="phone__grid" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <path d="M-10,30 Q40,60 110,40" stroke-width=".3"/>
-              <path d="M20,-10 Q30,50 10,110" stroke-width=".3"/>
-              <path d="M70,-10 Q50,60 90,110" stroke-width=".4"/>
-              <path d="M0,20H100M0,40H100M0,60H100M0,80H100M20,0V100M40,0V100M60,0V100M80,0V100" stroke-width=".1"/>
-            </svg>
-            <svg class="phone__route" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <path d="M20,80 C20,40 80,60 80,20" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-dasharray="2 4"/>
-              <path class="phone__done" d="M20,80 C20,60 35,55 50,50" stroke-width="2.5"/>
-            </svg>
-            <span class="phone__start"></span>
-            <span class="phone__object"><span class="phone__pulse"></span><span class="phone__car"></span></span>
-            <span class="phone__eta"><b>8 min</b><span class="phone__pin"></span></span>
             <div class="phone__top">
-              <span class="phone__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-              <span class="phone__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              <p class="phone__hello"><b data-es="Hola, depto. 4B" data-en="Hi, apt. 4B">Hola, depto. 4B</b><small data-es="Edificio de ejemplo" data-en="Sample building">Edificio de ejemplo</small></p>
+              <span class="phone__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+            </div>
+            <span class="phone__demo" data-es="DATOS DE DEMO" data-en="DEMO DATA">DATOS DE DEMO</span>
+            <div class="phone__status">
+              <svg class="phone__visual" viewBox="0 0 100 110" fill="none">
+                  <defs><clipPath id="cubeta-in"><path d="M24 34h52l-6 62a6 6 0 0 1-6 5H36a6 6 0 0 1-6-5z"/></clipPath></defs>
+                  <path d="M30 34c0-20 40-20 40 0" stroke="rgb(255 255 255 / .55)" stroke-width="3"/>
+                  <g clip-path="url(#cubeta-in)">
+                    <rect x="0" y="34" width="100" height="70" fill="rgb(0 0 0 / .25)"/>
+                    <path class="phone__level" d="M0 52q12-5 25 0t25 0 25 0 25 0V110H0z"/>
+                    <circle cx="44" cy="70" r="2.5" fill="rgb(0 0 0 / .25)"/><circle cx="58" cy="82" r="2" fill="rgb(0 0 0 / .25)"/><circle cx="48" cy="90" r="1.6" fill="rgb(0 0 0 / .25)"/>
+                  </g>
+                  <path d="M24 34h52l-6 62a6 6 0 0 1-6 5H36a6 6 0 0 1-6-5z" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M20 34h60" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+              <div>
+                <p class="phone__label" data-es="Tu cubeta" data-en="Your bucket">Tu cubeta</p>
+                <p class="phone__value">70&nbsp;%</p>
+                <p class="phone__note" data-es="llena · aún cabe la cena" data-en="full · room for tonight">llena · aún cabe la cena</p>
+              </div>
             </div>
             <div class="phone__sheet">
               <span class="phone__handle"></span>
-              <p class="phone__q" data-es="¿Cuándo pasamos por tu composta?" data-en="When should we pick up your scraps?">¿Cuándo pasamos por tu composta?</p>
-              <div class="phone__search"><span class="phone__dot"></span><span data-es="Tu dirección…" data-en="Your address…">Tu dirección…</span></div>
-              <div class="phone__shortcuts">
-                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><i data-es="Casa" data-en="Home">Casa</i></span>
-                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><i data-es="Oficina" data-en="Office">Oficina</i></span>
-              </div>
+              <p class="phone__label" data-es="Próxima recolección" data-en="Next pickup">Próxima recolección</p>
+              <p class="phone__q" data-es="Jueves · 8:00 a 9:00" data-en="Thursday · 8 to 9 a.m.">Jueves · 8:00 a 9:00</p>
+              <p class="phone__meta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h2l3 11.5M5.5 17.5 9 10h7l-4 7.5H5.5M9 10 8 7H6"/></svg><span data-es="En bici de carga" data-en="By cargo bike">En bici de carga</span></p>
+              <span class="phone__btn" data-es="Pedir recolección" data-en="Request pickup">Pedir recolección</span>
+              <div class="phone__dest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M12 11C12 7 9 4 4 4c0 4 3 7 8 7z"/><path d="M12 13c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z"/><path d="M7 22h10"/></svg><p><small data-es="Tu composta va a" data-en="Your compost goes to">Tu composta va a</small><b data-es="Huerto Los Fresnos (demo)" data-en="Los Fresnos garden (demo)">Huerto Los Fresnos (demo)</b></p></div>
             </div>
             <span class="phone__bar"></span>
           </div>
@@ -168,21 +187,21 @@
         <div class="bento" data-assemble>
           <article class="glass card span-7">
             <span class="ghost-num" aria-hidden="true">01</span>
-            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><polygon points="12 6 17 9 17 15 12 18 7 15 7 9 12 6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
             <h3 class="h3 h3--xl" data-es="Recolección agendada" data-en="Scheduled pickup">Recolección agendada</h3>
-            <p class="muted" data-es="Eliges día y hora; un recolector de tu zona se lleva el bote sellado y te deja uno limpio." data-en="You pick the day and time; a collector from your area takes the sealed bin and leaves a clean one.">Eliges día y hora; un recolector de tu zona se lleva el bote sellado y te deja uno limpio.</p>
+            <p class="muted" data-es="Eliges día y hora; un recolector de tu zona se lleva la cubeta sellada y te deja una limpia." data-en="You pick the day and time; a collector from your area takes the sealed bucket and leaves a clean one.">Eliges día y hora; un recolector de tu zona se lleva la cubeta sellada y te deja una limpia.</p>
           </article>
           <article class="glass card span-5 card--split">
             <span class="ghost-num ghost-num--sm" aria-hidden="true">02</span>
-            <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="10" ry="4" stroke-dasharray="4 4"/><ellipse cx="12" cy="12" rx="4" ry="10" stroke-dasharray="4 4"/></svg>
+            <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
             <div>
-              <h3 class="h3" data-es="Bote rastreable" data-en="Traceable bin">Bote rastreable</h3>
-              <p class="muted" data-es="Cada bote tiene un código: ves cuándo se recogió y a qué huerto llegó." data-en="Each bin has a code: you see when it was collected and which garden it reached.">Cada bote tiene un código: ves cuándo se recogió y a qué huerto llegó.</p>
+              <h3 class="h3" data-es="Cubeta rastreable" data-en="Traceable bucket">Cubeta rastreable</h3>
+              <p class="muted" data-es="Cada cubeta tiene un código: ves cuándo se recogió y a qué huerto llegó." data-en="Each bucket has a code: you see when it was collected and which garden it reached.">Cada cubeta tiene un código: ves cuándo se recogió y a qué huerto llegó.</p>
             </div>
           </article>
           <article class="glass card span-12 card--row">
             <span class="ghost-num ghost-num--bottom" aria-hidden="true">03</span>
-            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 22V11"/><path d="M12 11C12 7 9 4 4 4c0 4 3 7 8 7z"/><path d="M12 13c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z"/><path d="M7 22h10"/></svg>
             <div class="card--row__text">
               <h3 class="h3" data-es="Composta que regresa" data-en="Compost that comes back">Composta que regresa</h3>
               <p class="muted" data-es="Lo que separas vuelve a tu colonia como composta para huertos comunitarios y jardineras." data-en="What you sort comes back to your neighborhood as compost for community gardens and planters.">Lo que separas vuelve a tu colonia como composta para huertos comunitarios y jardineras.</p>
@@ -195,6 +214,19 @@
     <!-- ============ MANIFIESTO ============ -->
     <section class="statement" data-statement>
       <div class="statement__stage">
+        <!-- Video de fondo (manifiesto): OBLIGATORIO (SKILL.md §2.4). Misma receta que el hero de
+             apptaylor.com: autoplay + muted + loop + playsinline, a sangre completa y debajo de
+             capas que lo oscurecen para que el texto se lea. El poster se ve mientras carga, si el
+             video falta y con movimiento reducido (main.js §Videos de fondo).
+             video/manifiesto.mp4: 16:9, ~8 s, H.264 a 1920 px, sin audio, < 4 MB. -->
+        <div class="bgvideo bgvideo--statement" aria-hidden="true" style="--poster: url('video/manifiesto-poster.jpg')">
+          <video class="bgvideo__media" data-bgvideo autoplay muted loop playsinline preload="auto" poster="video/manifiesto-poster.jpg">
+            <source src="video/manifiesto-movil.mp4" media="(max-width: 767px)" type="video/mp4">
+            <source src="video/manifiesto.mp4" type="video/mp4">
+          </video>
+          <div class="bgvideo__tint"></div>
+          <div class="bgvideo__vignette"></div>
+        </div>
         <div class="statement__wrap">
           <p class="statement__text" data-statement-text data-es="Lo que tiras en la mañana puede ser tierra viva en unas semanas. Solo faltaba alguien que pasara por él." data-en="What you throw out this morning could be living soil in a few weeks. It only needed someone to pick it up.">Lo que tiras en la mañana puede ser tierra viva en unas semanas. Solo faltaba alguien que pasara por él.</p>
         </div>
@@ -253,7 +285,7 @@
             <div class="failed__text">
               <h2 class="h2 h2--md" data-es="Por qué separar en casa no alcanzó." data-en="Why sorting at home wasn't enough.">Por qué separar en casa no alcanzó.</h2>
               <p class="lead lead--dim" data-es="Mucha gente ya separa, pero el camión no pasa el día que toca o vuelve a juntarlo todo. Sin una ruta propia para lo orgánico, el esfuerzo de cada casa se pierde." data-en="Plenty of people already sort, but the truck skips the right day or mixes it all again. Without a route of its own for food scraps, each home's effort is lost.">Mucha gente ya separa, pero el camión no pasa el día que toca o vuelve a juntarlo todo. Sin una ruta propia para lo orgánico, el esfuerzo de cada casa se pierde.</p>
-              <p class="status"><span class="status__dot" aria-hidden="true"></span><span data-es="Brizna empieza por la recolección, no por el bote." data-en="Brizna starts with the pickup, not the bin.">Brizna empieza por la recolección, no por el bote.</span></p>
+              <p class="status"><span class="status__dot" aria-hidden="true"></span><span data-es="Brizna empieza por la recolección, no por la cubeta." data-en="Brizna starts with the pickup, not the bucket.">Brizna empieza por la recolección, no por la cubeta.</span></p>
             </div>
           </div>
         </div>
@@ -273,15 +305,15 @@
           </div>
           <div class="row" data-row>
             <span class="row__num">02</span>
-            <svg class="icon row__icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <h3 class="row__title" data-es="Botes con código" data-en="Coded bins">Botes con código</h3>
-            <p class="row__text" data-es="El recolector escanea el código QR del bote al recogerlo y al entregarlo en el huerto." data-en="The collector scans the bin's QR code at pickup and again at the garden.">El recolector escanea el código QR del bote al recogerlo y al entregarlo en el huerto.</p>
+            <svg class="icon row__icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+            <h3 class="row__title" data-es="Cubetas con código" data-en="Coded buckets">Cubetas con código</h3>
+            <p class="row__text" data-es="El recolector escanea el código QR de la cubeta al recogerla y al entregarlo en el huerto." data-en="The collector scans the bucket's QR code at pickup and again at the garden.">El recolector escanea el código QR de la cubeta al recogerla y al entregarlo en el huerto.</p>
           </div>
           <div class="row" data-row>
             <span class="row__num">03</span>
-            <svg class="icon row__icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>
+            <svg class="icon row__icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <h3 class="row__title" data-es="Aviso a tiempo" data-en="Timely alerts">Aviso a tiempo</h3>
-            <p class="row__text" data-es="Te avisa cuando la bici entra a tu calle, para que bajes el bote solo cuando hace falta." data-en="Alerts you when the bike turns onto your street, so you take the bin down only when needed.">Te avisa cuando la bici entra a tu calle, para que bajes el bote solo cuando hace falta.</p>
+            <p class="row__text" data-es="Te avisa cuando la bici entra a tu calle, para que bajes la cubeta solo cuando hace falta." data-en="Alerts you when the bike turns onto your street, so you take the bucket down only when needed.">Te avisa cuando la bici entra a tu calle, para que bajes la cubeta solo cuando hace falta.</p>
           </div>
         </div>
       </div>
@@ -309,7 +341,7 @@
           <article class="glass card card--pad">
             <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg>
             <h3 class="h3" data-es="Oficinas" data-en="Offices">Oficinas</h3>
-            <p class="muted" data-es="Botes por piso y un reporte mensual de lo que se separó." data-en="Bins on every floor and a monthly report of what was sorted.">Botes por piso y un reporte mensual de lo que se separó.</p>
+            <p class="muted" data-es="Cubetas por piso y un reporte mensual de lo que se separó." data-en="Buckets on every floor and a monthly report of what was sorted.">Cubetas por piso y un reporte mensual de lo que se separó.</p>
           </article>
         </div>
         <p class="center" data-up>
@@ -321,8 +353,8 @@
 
     <!-- ============ ESPIRAL 3D (decorativa) ============ -->
     <section class="spiral" data-spiral aria-hidden="true"
-      data-words-es="COMPOSTA|TIERRA|BARRIO|BRIZNA|HUERTO|RUTA|BICI|SEMILLA"
-      data-words-en="COMPOST|SOIL|BLOCK|BRIZNA|GARDEN|ROUTE|BIKE|SEED">
+      data-words-es="COMPOSTA|TIERRA VIVA|COSECHA|CÁSCARA|BRIZNA|HUERTO|RAÍZ|SEMILLA|COLONIA|ABONO|BROTE|CICLO"
+      data-words-en="COMPOST|LIVING SOIL|HARVEST|PEEL|BRIZNA|GARDEN|ROOT|SEED|NEIGHBORHOOD|MULCH|SPROUT|CYCLE">
       <div class="spiral__stage"><div class="spiral__ring" data-spiral-ring></div><div class="spiral__vignette"></div></div>
     </section>
 
@@ -377,7 +409,7 @@
         </div>
         <p class="eyebrow center" data-up data-es="Resto del equipo" data-en="Rest of the team">Resto del equipo</p>
         <div class="crew" data-crew>
-          <article class="crew__item"><div class="member__photo member__photo--sm" aria-hidden="true"><span>D</span></div><h3 class="crew__name" data-es="Diseño" data-en="Design">Diseño</h3><p class="crew__role" data-es="Producto" data-en="Product">Producto</p><p class="muted muted--sm" data-es="Diseña la app y los botes." data-en="Designs the app and the bins.">Diseña la app y los botes.</p></article>
+          <article class="crew__item"><div class="member__photo member__photo--sm" aria-hidden="true"><span>D</span></div><h3 class="crew__name" data-es="Diseño" data-en="Design">Diseño</h3><p class="crew__role" data-es="Producto" data-en="Product">Producto</p><p class="muted muted--sm" data-es="Diseña la app y las cubetas." data-en="Designs the app and the buckets.">Diseña la app y las cubetas.</p></article>
           <article class="crew__item"><div class="member__photo member__photo--sm" aria-hidden="true"><span>L</span></div><h3 class="crew__name" data-es="Logística" data-en="Logistics">Logística</h3><p class="crew__role" data-es="Operación" data-en="Operations">Operación</p><p class="muted muted--sm" data-es="Planea turnos y zonas de recolección." data-en="Plans shifts and pickup zones.">Planea turnos y zonas de recolección.</p></article>
           <article class="crew__item"><div class="member__photo member__photo--sm" aria-hidden="true"><span>C</span></div><h3 class="crew__name" data-es="Comunidad" data-en="Community">Comunidad</h3><p class="crew__role" data-es="Alianzas" data-en="Partnerships">Alianzas</p><p class="muted muted--sm" data-es="Acompaña a los huertos que reciben la composta." data-en="Supports the gardens that take the compost.">Acompaña a los huertos que reciben la composta.</p></article>
         </div>
@@ -415,7 +447,7 @@
             <dl class="creds"><div><dt data-es="Correo" data-en="Email">Correo</dt><dd>[PENDIENTE: demo@…]</dd></div><div><dt data-es="Contraseña" data-en="Password">Contraseña</dt><dd>[PENDIENTE]</dd></div></dl>
           </article>
           <article class="glass card card--sm">
-            <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h2l3 11.5M5.5 17.5 9 10h7l-4 7.5H5.5M9 10 8 7H6"/></svg>
             <h4 class="h4" data-es="Demo recolector" data-en="Collector demo">Demo recolector</h4>
             <p class="muted muted--sm" data-es="Abre la ruta del día de un recolector." data-en="Opens a collector's route for the day.">Abre la ruta del día de un recolector.</p>
             <dl class="creds"><div><dt data-es="Código" data-en="Code">Código</dt><dd>[PENDIENTE]</dd></div></dl>
@@ -423,10 +455,10 @@
         </div>
         <p class="eyebrow" data-es="Qué puedes probar" data-en="What you can try">Qué puedes probar</p>
         <div class="grid-2 left tiles" data-tiles>
-          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><h5 data-es="Agendar recolección" data-en="Book a pickup">Agendar recolección</h5><p data-es="Elige día y hora para tu edificio." data-en="Pick a day and time for your building.">Elige día y hora para tu edificio.</p></div>
+          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><h5 data-es="Agendar recolección" data-en="Book a pickup">Agendar recolección</h5><p data-es="Elige día y hora para tu edificio." data-en="Pick a day and time for your building.">Elige día y hora para tu edificio.</p></div>
           <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2l3 11M5.5 17 9 9h6l-3 8M8 6h3"/></svg><h5 data-es="Seguir la bici" data-en="Follow the bike">Seguir la bici</h5><p data-es="Mira en el mapa cuándo llega a tu calle." data-en="See on the map when it reaches your street.">Mira en el mapa cuándo llega a tu calle.</p></div>
-          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg><h5 data-es="Historial del bote" data-en="Bin history">Historial del bote</h5><p data-es="Revisa a qué huerto llegó cada bote." data-en="Check which garden each bin reached.">Revisa a qué huerto llegó cada bote.</p></div>
-          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg><h5 data-es="Mapa de huertos" data-en="Garden map">Mapa de huertos</h5><p data-es="Encuentra los huertos que reciben composta." data-en="Find the gardens that take compost.">Encuentra los huertos que reciben composta.</p></div>
+          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg><h5 data-es="Historial de la cubeta" data-en="Bucket history">Historial de la cubeta</h5><p data-es="Revisa a qué huerto llegó cada cubeta." data-en="Check which garden each bucket reached.">Revisa a qué huerto llegó cada cubeta.</p></div>
+          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 22V11"/><path d="M12 11C12 7 9 4 4 4c0 4 3 7 8 7z"/><path d="M12 13c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z"/><path d="M7 22h10"/></svg><h5 data-es="Mapa de huertos" data-en="Garden map">Mapa de huertos</h5><p data-es="Encuentra los huertos que reciben composta." data-en="Find the gardens that take compost.">Encuentra los huertos que reciben composta.</p></div>
         </div>
         <p class="note left" data-up><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>
           <span data-es="La app pediría tu ubicación solo para mostrar la ruta del recolector. En la demo, las recolecciones y los avisos serían simulados." data-en="The app would ask for your location only to show the collector's route. In the demo, pickups and alerts would be simulated.">La app pediría tu ubicación solo para mostrar la ruta del recolector. En la demo, las recolecciones y los avisos serían simulados.</span></p>
