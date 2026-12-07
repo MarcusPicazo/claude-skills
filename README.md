@@ -20,12 +20,17 @@ build the same kind of project again — with the same quality — for anyone.
 
 ![Scrolling through the cinematic landing page of Faro Azul, a fictional seaside boutique hotel: full-screen photos crossfade with a slow zoom while short serif headlines pass by (Where the coast slows down, Wake to the tide, Water to the horizon, Dinner by candlelight), and it closes on a darkened aerial view at dusk where “Stay for the light” lights up word by word above the booking form.](docs/demos/landing-cinematica.gif)
 
+### `landing-startup`
+
+![Scrolling through the landing page of Brizna, a fictional neighborhood compost app, over a deep green animated background: a three-column hero with “Composta sin vueltas”, a drawn phone mockup tracing a cargo bike’s route and the giant “brizna” wordmark; pinned phrases about the four steps of the service; the ecosystem bento; a mission sentence that lights up and zooms past; problem cards whose figures stay as “[PENDIENTE: cifra + fuente]”; the B2B section; a 3D spiral of words; generic team cards with an initial instead of a photo; and the download section with demo accounts still pending, ending on the Data Room.](docs/demos/landing-startup.gif)
+
 ### `experiencia-3d-educativa`
 
 ![3D explorer of the inner solar system: the camera glides in over a starfield to the glowing Sun and the planets with their orbits; the time slider is dragged to one year and the planets go around leaving trails; Earth is tapped, the camera flies to it and its info panel opens with data and source; then a quiz question is answered by tapping Mercury on the model.](docs/demos/experiencia-3d-educativa.gif)
 
 The examples in [`examples/`](examples/) were built with these skills, following each `SKILL.md`:
-[`examples/landing-cinematica/`](examples/landing-cinematica/) and
+[`examples/landing-cinematica/`](examples/landing-cinematica/),
+[`examples/landing-startup/`](examples/landing-startup/) and
 [`examples/experiencia-3d-educativa/`](examples/experiencia-3d-educativa/). Open their `index.html` directly in the browser.
 
 > The skills are written in Spanish. Claude understands them and can build the result in
@@ -137,12 +142,17 @@ cualquier persona.
 
 ![Recorrido con scroll por la landing cinematográfica de Faro Azul, un hotel boutique ficticio frente al mar: fotos a pantalla completa que se funden con un acercamiento lento mientras pasan titulares cortos en serif (llegada, habitaciones, alberca, restaurante), y cierra con una vista aérea al anochecer, oscurecida, donde “Stay for the light” se enciende palabra por palabra sobre el formulario de reserva.](docs/demos/landing-cinematica.gif)
 
+### `landing-startup`
+
+![Recorrido con scroll por la landing de Brizna, una app ficticia de composta vecinal, sobre un fondo verde oscuro animado: hero de tres columnas con “Composta sin vueltas”, un mockup de celular dibujado con la ruta de una bici de carga y el wordmark gigante “brizna”; frases fijadas con los cuatro pasos del servicio; el bento del ecosistema; una frase de misión que se enciende y te atraviesa con un zoom; tarjetas del problema cuyas cifras quedan como “[PENDIENTE: cifra + fuente]”; la sección B2B; una espiral 3D de palabras; tarjetas de un equipo genérico con una inicial en vez de foto; y la sección de descarga con las cuentas demo aún pendientes, hasta cerrar en el Data Room.](docs/demos/landing-startup.gif)
+
 ### `experiencia-3d-educativa`
 
 ![Explorador 3D del sistema solar interior: la cámara llega sobre un fondo de estrellas hasta el Sol brillante y los planetas con sus órbitas; se arrastra el control de tiempo hasta un año y los planetas giran dejando una estela; se toca la Tierra, la cámara vuela hasta ella y se abre su panel con datos y fuente; luego se responde una pregunta del quiz tocando Mercurio en el modelo.](docs/demos/experiencia-3d-educativa.gif)
 
 Los ejemplos de [`examples/`](examples/) se generaron con estas skills, siguiendo cada `SKILL.md`:
-[`examples/landing-cinematica/`](examples/landing-cinematica/) y
+[`examples/landing-cinematica/`](examples/landing-cinematica/),
+[`examples/landing-startup/`](examples/landing-startup/) y
 [`examples/experiencia-3d-educativa/`](examples/experiencia-3d-educativa/). Abre su `index.html` directo en el navegador.
 
 ## Instalación

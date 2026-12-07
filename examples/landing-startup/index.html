@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    /* Antes de pintar: marca que hay JS, decide movimiento reducido y recupera el idioma
+       guardado, para que no haya parpadeo de estados iniciales ni de idioma. */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced');
+      else d.classList.add('anim'); /* main.js la quita si GSAP no carga */
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      try { var l = localStorage.getItem('lang'); if (l === 'en' || l === 'es') d.dataset.lang = l; } catch (e) {}
+    })();
+  </script>
+  <title data-es="Brizna · Composta vecinal sin vueltas" data-en="Brizna · Neighborhood compost, made easy">Brizna · Composta vecinal sin vueltas</title>
+  <meta name="description" data-es="Brizna recoge en bicicleta los residuos orgánicos de tu edificio y los convierte en composta para los huertos de tu colonia. Proyecto ficticio." data-en="Brizna picks up your building's food scraps by cargo bike and turns them into compost for local gardens. Fictional project." content="Brizna recoge en bicicleta los residuos orgánicos de tu edificio y los convierte en composta para los huertos de tu colonia. Proyecto ficticio.">
+  <!-- Proyecto ficticio de demostración: no se indexa, y sin URL canónica ni imagen OG. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#17694A">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css">
+  <link rel="stylesheet" href="styles.css">
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido" data-es="Saltar al contenido" data-en="Skip to content">Saltar al contenido</a>
+
+  <!-- Fondo vivo: shader de ruido con 3 tonos de la marca (main.js §Fondo). Sin WebGL o con
+       movimiento reducido queda el degradado CSS de .bg. -->
+  <div class="bg" aria-hidden="true"></div>
+  <canvas class="bg-canvas" data-bg-canvas aria-hidden="true"></canvas>
+
+  <!-- Cursor personalizado (solo con mouse; ver main.js §Cursor) -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Aviso de scroll: aparece tras 1 s quieto, se apaga al llegar al final -->
+  <div class="scroll-hint" aria-hidden="true">
+    <span data-scroll-hint></span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <header class="nav" data-nav>
+    <div class="nav__pill">
+      <a href="#hero" class="nav__logo" aria-label="Brizna, inicio">brizna</a>
+      <nav class="nav__links" aria-label="Principal">
+        <a href="#ecosistema" data-es="Ecosistema" data-en="Ecosystem">Ecosistema</a>
+        <a href="#problema" data-es="El problema" data-en="The problem">El problema</a>
+        <a href="#tecnologia" data-es="Tecnología" data-en="Technology">Tecnología</a>
+        <a href="#organizaciones" data-es="Para negocios" data-en="For business">Para negocios</a>
+        <a href="#traccion" data-es="Tracción" data-en="Traction">Tracción</a>
+        <a href="#equipo" data-es="Equipo" data-en="Team">Equipo</a>
+      </nav>
+      <div class="nav__actions">
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang-btn="es" aria-pressed="true">ES</button>
+        </div>
+        <a href="#descarga" class="btn btn--light btn--sm nav__cta" data-es="Descargar app" data-en="Download app">Descargar app</a>
+        <button type="button" class="nav__burger" data-burger aria-expanded="false" aria-controls="menu-movil" aria-label="Menú">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav__mobile" id="menu-movil" aria-label="Menú móvil" hidden>
+      <a href="#ecosistema" data-es="Ecosistema" data-en="Ecosystem">Ecosistema</a>
+      <a href="#problema" data-es="El problema" data-en="The problem">El problema</a>
+      <a href="#tecnologia" data-es="Tecnología" data-en="Technology">Tecnología</a>
+      <a href="#organizaciones" data-es="Para negocios" data-en="For business">Para negocios</a>
+      <a href="#traccion" data-es="Tracción" data-en="Traction">Tracción</a>
+      <a href="#equipo" data-es="Equipo" data-en="Team">Equipo</a>
+      <a href="#descarga" class="btn btn--light" data-es="Descargar app" data-en="Download app">Descargar app</a>
+    </nav>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ============ HERO: claim · mockup · wordmark ============ -->
+    <section id="hero" class="hero">
+      <div class="hero__veil" aria-hidden="true"></div>
+      <div class="hero__content" data-hero-content>
+        <div class="hero__left">
+          <p class="pill" data-es="Composta vecinal" data-en="Neighborhood compost">Composta vecinal</p>
+          <p class="hero__claim" aria-hidden="true" data-es="COMPOSTA<br>SIN VUELTAS" data-en="COMPOST<br>MADE EASY">COMPOSTA<br>SIN VUELTAS</p>
+          <p class="hero__value" data-es="Recogemos en bicicleta lo orgánico de tu edificio y lo convertimos en composta para los huertos de tu colonia." data-en="We pick up your building's food scraps by cargo bike and turn them into compost for your neighborhood's gardens.">Recogemos en bicicleta lo orgánico de tu edificio y lo convertimos en composta para los huertos de tu colonia.</p>
+        </div>
+
+        <!-- Mockup del celular: HTML + SVG. Cámbialo por la pantalla principal de tu app
+             (references/secciones.md §Hero). Decorativo: la descripción va en .sr-only. -->
+        <div class="hero__center">
+          <p class="sr-only" data-es="Pantalla principal de la app: un mapa con la ruta de la bici de carga, que llega en 8 minutos, y el botón para agendar una recolección." data-en="App main screen: a map with the cargo bike's route, arriving in 8 minutes, and the button to book a pickup.">Pantalla principal de la app: un mapa con la ruta de la bici de carga, que llega en 8 minutos, y el botón para agendar una recolección.</p>
+          <div class="phone" aria-hidden="true">
+            <svg class="phone__grid" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M-10,30 Q40,60 110,40" stroke-width=".3"/>
+              <path d="M20,-10 Q30,50 10,110" stroke-width=".3"/>
+              <path d="M70,-10 Q50,60 90,110" stroke-width=".4"/>
+              <path d="M0,20H100M0,40H100M0,60H100M0,80H100M20,0V100M40,0V100M60,0V100M80,0V100" stroke-width=".1"/>
+            </svg>
+            <svg class="phone__route" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M20,80 C20,40 80,60 80,20" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-dasharray="2 4"/>
+              <path class="phone__done" d="M20,80 C20,60 35,55 50,50" stroke-width="2.5"/>
+            </svg>
+            <span class="phone__start"></span>
+            <span class="phone__object"><span class="phone__pulse"></span><span class="phone__car"></span></span>
+            <span class="phone__eta"><b>8 min</b><span class="phone__pin"></span></span>
+            <div class="phone__top">
+              <span class="phone__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <span class="phone__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            </div>
+            <div class="phone__sheet">
+              <span class="phone__handle"></span>
+              <p class="phone__q" data-es="¿Cuándo pasamos por tu composta?" data-en="When should we pick up your scraps?">¿Cuándo pasamos por tu composta?</p>
+              <div class="phone__search"><span class="phone__dot"></span><span data-es="Tu dirección…" data-en="Your address…">Tu dirección…</span></div>
+              <div class="phone__shortcuts">
+                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><i data-es="Casa" data-en="Home">Casa</i></span>
+                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><i data-es="Oficina" data-en="Office">Oficina</i></span>
+              </div>
+            </div>
+            <span class="phone__bar"></span>
+          </div>
+        </div>
+
+        <div class="hero__right">
+          <h1 class="hero__title">
+            <span class="wordmark">brizna</span>
+            <span class="sr-only" data-es="Brizna: composta vecinal sin vueltas, recogida en bicicleta." data-en="Brizna: neighborhood compost made easy, picked up by bike.">Brizna: composta vecinal sin vueltas, recogida en bicicleta.</span>
+          </h1>
+          <div class="hero__ctas">
+            <a href="#descarga" class="btn btn--light" data-es="DESCARGA LA APP" data-en="GET THE APP">DESCARGA LA APP</a>
+            <a href="#ecosistema" class="btn btn--ghost"><span data-es="DESCUBRE MÁS" data-en="DISCOVER MORE">DESCUBRE MÁS</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2v14M7 11l5 5 5-5"/></svg></a>
+          </div>
+          <p class="seals"><span data-es="Proyecto ficticio" data-en="Fictional project">Proyecto ficticio</span><i aria-hidden="true"></i><span data-es="Demo de la skill" data-en="Skill demo">Demo de la skill</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FRASES FIJADAS (promo) ============
+         Opcional: <video data-promo-video muted playsinline preload="none" src="video/promo.mp4"></video>
+         dentro de .promo__stage para que avance con el scroll (references/efectos.md §Promo). -->
+    <section class="promo" data-promo aria-label="Cómo funciona en 4 tiempos">
+      <div class="promo__stage">
+        <div class="promo__glow" aria-hidden="true"></div>
+        <h2 class="promo__text" data-promo-step data-es="Separa lo orgánico." data-en="Sort your scraps.">Separa lo orgánico.</h2>
+        <h2 class="promo__text" data-promo-step data-es="Agenda la recolección." data-en="Book a pickup.">Agenda la recolección.</h2>
+        <h2 class="promo__text" data-promo-step data-es="Pasamos en bici." data-en="We ride by.">Pasamos en bici.</h2>
+        <h2 class="promo__text" data-promo-step data-es="Vuelve como composta." data-en="It comes back as soil.">Vuelve como composta.</h2>
+      </div>
+    </section>
+
+    <!-- ============ ECOSISTEMA ============ -->
+    <section id="ecosistema" class="section">
+      <div class="wrap">
+        <header class="head" data-up>
+          <h2 class="h2" data-es="El ecosistema Brizna." data-en="The Brizna ecosystem.">El ecosistema Brizna.</h2>
+          <p class="lead" data-es="Hogares, recolectores y huertos conectados en una sola ruta." data-en="Homes, collectors and gardens connected on a single route.">Hogares, recolectores y huertos conectados en una sola ruta.</p>
+        </header>
+        <div class="bento" data-assemble>
+          <article class="glass card span-7">
+            <span class="ghost-num" aria-hidden="true">01</span>
+            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><polygon points="12 6 17 9 17 15 12 18 7 15 7 9 12 6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+            <h3 class="h3 h3--xl" data-es="Recolección agendada" data-en="Scheduled pickup">Recolección agendada</h3>
+            <p class="muted" data-es="Eliges día y hora; un recolector de tu zona se lleva el bote sellado y te deja uno limpio." data-en="You pick the day and time; a collector from your area takes the sealed bin and leaves a clean one.">Eliges día y hora; un recolector de tu zona se lleva el bote sellado y te deja uno limpio.</p>
+          </article>
+          <article class="glass card span-5 card--split">
+            <span class="ghost-num ghost-num--sm" aria-hidden="true">02</span>
+            <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="10" ry="4" stroke-dasharray="4 4"/><ellipse cx="12" cy="12" rx="4" ry="10" stroke-dasharray="4 4"/></svg>
+            <div>
+              <h3 class="h3" data-es="Bote rastreable" data-en="Traceable bin">Bote rastreable</h3>
+              <p class="muted" data-es="Cada bote tiene un código: ves cuándo se recogió y a qué huerto llegó." data-en="Each bin has a code: you see when it was collected and which garden it reached.">Cada bote tiene un código: ves cuándo se recogió y a qué huerto llegó.</p>
+            </div>
+          </article>
+          <article class="glass card span-12 card--row">
+            <span class="ghost-num ghost-num--bottom" aria-hidden="true">03</span>
+            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+            <div class="card--row__text">
+              <h3 class="h3" data-es="Composta que regresa" data-en="Compost that comes back">Composta que regresa</h3>
+              <p class="muted" data-es="Lo que separas vuelve a tu colonia como composta para huertos comunitarios y jardineras." data-en="What you sort comes back to your neighborhood as compost for community gardens and planters.">Lo que separas vuelve a tu colonia como composta para huertos comunitarios y jardineras.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MANIFIESTO ============ -->
+    <section class="statement" data-statement>
+      <div class="statement__stage">
+        <div class="statement__wrap">
+          <p class="statement__text" data-statement-text data-es="Lo que tiras en la mañana puede ser tierra viva en unas semanas. Solo faltaba alguien que pasara por él." data-en="What you throw out this morning could be living soil in a few weeks. It only needed someone to pick it up.">Lo que tiras en la mañana puede ser tierra viva en unas semanas. Solo faltaba alguien que pasara por él.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EL PROBLEMA ============ -->
+    <section id="problema" class="section section--shade">
+      <div class="wrap">
+        <header class="head" data-up>
+          <p class="eyebrow" data-es="El problema" data-en="The problem">El problema</p>
+          <h2 class="h2 h2--xl" data-es="El costo oculto de <span class='fade-word'>la basura revuelta.</span>" data-en="The hidden cost of <span class='fade-word'>mixed trash.</span>">El costo oculto de <span class="fade-word">la basura revuelta.</span></h2>
+          <p class="lead lead--dim" data-es="Cuando lo orgánico se mezcla con lo demás, termina en el relleno sanitario en vez de volver a la tierra. Y separar en casa no sirve si nadie lo recoge aparte." data-en="When food scraps are mixed with everything else, they end up in a landfill instead of going back to the soil. Sorting at home is pointless if nobody collects it separately.">Cuando lo orgánico se mezcla con lo demás, termina en el relleno sanitario en vez de volver a la tierra. Y separar en casa no sirve si nadie lo recoge aparte.</p>
+        </header>
+
+        <div class="bento" data-stats>
+          <article class="glass card stat span-8">
+            <span class="blob blob--tr" aria-hidden="true"></span>
+            <h3 class="label" data-es="Residuos orgánicos" data-en="Food waste">Residuos orgánicos</h3>
+            <div>
+              <p class="num num--xl">?</p>
+              <p class="stat__claim" data-es="[PENDIENTE: cifra + fuente]" data-en="[PENDING: figure + source]">[PENDIENTE: cifra + fuente]</p>
+              <p class="muted" data-es="Qué parte de la basura de un hogar es orgánica, según un estudio de la ciudad." data-en="What share of a household's trash is organic, according to a city study.">Qué parte de la basura de un hogar es orgánica, según un estudio de la ciudad.</p>
+              <p class="source" data-es="Fuente: [PENDIENTE: estudio, año]" data-en="Source: [PENDING: study, year]">Fuente: [PENDIENTE: estudio, año]</p>
+            </div>
+          </article>
+          <article class="glass card stat span-4">
+            <span class="blob blob--bl" aria-hidden="true"></span>
+            <div>
+              <h3 class="label" data-es="Hogares que separan" data-en="Homes that sort">Hogares que separan</h3>
+              <p class="num num--lg">?</p>
+            </div>
+            <div>
+              <p class="stat__claim stat__claim--sm" data-es="[PENDIENTE: cifra + fuente]" data-en="[PENDING: figure + source]">[PENDIENTE: cifra + fuente]</p>
+              <p class="muted" data-es="Cuántos hogares ya separan lo orgánico en casa." data-en="How many homes already sort food scraps.">Cuántos hogares ya separan lo orgánico en casa.</p>
+              <p class="source" data-es="Fuente: [PENDIENTE]" data-en="Source: [PENDING]">Fuente: [PENDIENTE]</p>
+            </div>
+          </article>
+          <article class="glass card stat span-12 stat--row">
+            <span class="blob blob--mid" aria-hidden="true"></span>
+            <div class="stat--row__num">
+              <h3 class="label" data-es="Recolección separada" data-en="Separate collection">Recolección separada</h3>
+              <p class="num num--lg">?</p>
+            </div>
+            <div class="stat--row__text">
+              <p class="stat__claim" data-es="[PENDIENTE: cifra + fuente]" data-en="[PENDING: figure + source]">[PENDIENTE: cifra + fuente]</p>
+              <p class="muted muted--lg" data-es="Qué parte de lo que se separa en casa se recoge por separado. Si el camión lo vuelve a juntar, el esfuerzo se pierde." data-en="How much of what is sorted at home is collected separately. If the truck mixes it again, the effort is lost.">Qué parte de lo que se separa en casa se recoge por separado. Si el camión lo vuelve a juntar, el esfuerzo se pierde.</p>
+              <p class="source" data-es="Fuente: [PENDIENTE]" data-en="Source: [PENDING]">Fuente: [PENDIENTE]</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="failed" data-failed>
+          <div class="failed__ring" aria-hidden="true"></div>
+          <div class="glass failed__card">
+            <div class="failed__text">
+              <h2 class="h2 h2--md" data-es="Por qué separar en casa no alcanzó." data-en="Why sorting at home wasn't enough.">Por qué separar en casa no alcanzó.</h2>
+              <p class="lead lead--dim" data-es="Mucha gente ya separa, pero el camión no pasa el día que toca o vuelve a juntarlo todo. Sin una ruta propia para lo orgánico, el esfuerzo de cada casa se pierde." data-en="Plenty of people already sort, but the truck skips the right day or mixes it all again. Without a route of its own for food scraps, each home's effort is lost.">Mucha gente ya separa, pero el camión no pasa el día que toca o vuelve a juntarlo todo. Sin una ruta propia para lo orgánico, el esfuerzo de cada casa se pierde.</p>
+              <p class="status"><span class="status__dot" aria-hidden="true"></span><span data-es="Brizna empieza por la recolección, no por el bote." data-en="Brizna starts with the pickup, not the bin.">Brizna empieza por la recolección, no por el bote.</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TECNOLOGÍA ============ -->
+    <section id="tecnologia" class="section">
+      <div class="wrap">
+        <header class="head" data-up><h2 class="h2 h2--xl" data-es="Tecnología sencilla." data-en="Simple technology.">Tecnología sencilla.</h2></header>
+        <div class="rows">
+          <div class="row" data-row>
+            <span class="row__num">01</span>
+            <svg class="icon row__icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <h3 class="row__title" data-es="Rutas por cuadra" data-en="Block-by-block routes">Rutas por cuadra</h3>
+            <p class="row__text" data-es="Agrupa las solicitudes de cada cuadra y arma la ruta más corta para la bici de carga." data-en="Groups each block's requests and plans the shortest route for the cargo bike.">Agrupa las solicitudes de cada cuadra y arma la ruta más corta para la bici de carga.</p>
+          </div>
+          <div class="row" data-row>
+            <span class="row__num">02</span>
+            <svg class="icon row__icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <h3 class="row__title" data-es="Botes con código" data-en="Coded bins">Botes con código</h3>
+            <p class="row__text" data-es="El recolector escanea el código QR del bote al recogerlo y al entregarlo en el huerto." data-en="The collector scans the bin's QR code at pickup and again at the garden.">El recolector escanea el código QR del bote al recogerlo y al entregarlo en el huerto.</p>
+          </div>
+          <div class="row" data-row>
+            <span class="row__num">03</span>
+            <svg class="icon row__icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>
+            <h3 class="row__title" data-es="Aviso a tiempo" data-en="Timely alerts">Aviso a tiempo</h3>
+            <p class="row__text" data-es="Te avisa cuando la bici entra a tu calle, para que bajes el bote solo cuando hace falta." data-en="Alerts you when the bike turns onto your street, so you take the bin down only when needed.">Te avisa cuando la bici entra a tu calle, para que bajes el bote solo cuando hace falta.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ORGANIZACIONES (B2B) ============ -->
+    <section id="organizaciones" class="section">
+      <div class="wrap">
+        <header class="head head--center" data-up>
+          <p class="eyebrow" data-es="Para organizaciones" data-en="For organizations">Para organizaciones</p>
+          <h2 class="h2 h2--xl" data-es="Que tu cocina deje de tirar tierra." data-en="Stop throwing soil in the trash.">Que tu cocina deje de tirar tierra.</h2>
+          <p class="lead" data-es="Restaurantes, escuelas y oficinas con recolección semanal, un reporte de lo que separaron y composta para sus propias jardineras." data-en="Restaurants, schools and offices with weekly pickup, a report of what they sorted and compost for their own planters.">Restaurantes, escuelas y oficinas con recolección semanal, un reporte de lo que separaron y composta para sus propias jardineras.</p>
+        </header>
+        <div class="grid-3" data-assemble>
+          <article class="glass card card--pad">
+            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 2v8a2 2 0 0 0 4 0V2M9 10v12M17 22V2c-2 0-4 2-4 6v6h4"/></svg>
+            <h3 class="h3" data-es="Restaurantes" data-en="Restaurants">Restaurantes</h3>
+            <p class="muted" data-es="Recolección diaria de cáscaras y sobras de cocina, sin mezclarlas con lo demás." data-en="Daily pickup of peels and kitchen scraps, never mixed with the rest.">Recolección diaria de cáscaras y sobras de cocina, sin mezclarlas con lo demás.</p>
+          </article>
+          <article class="glass card card--pad">
+            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/></svg>
+            <h3 class="h3" data-es="Escuelas" data-en="Schools">Escuelas</h3>
+            <p class="muted" data-es="Un huerto escolar con composta propia y un reporte que el alumnado puede leer." data-en="A school garden with its own compost and a report students can read.">Un huerto escolar con composta propia y un reporte que el alumnado puede leer.</p>
+          </article>
+          <article class="glass card card--pad">
+            <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg>
+            <h3 class="h3" data-es="Oficinas" data-en="Offices">Oficinas</h3>
+            <p class="muted" data-es="Botes por piso y un reporte mensual de lo que se separó." data-en="Bins on every floor and a monthly report of what was sorted.">Botes por piso y un reporte mensual de lo que se separó.</p>
+          </article>
+        </div>
+        <p class="center" data-up>
+          <!-- Pon el correo real en DESCARGAS.contacto (main.js). Mientras sea null, el botón sale deshabilitado. -->
+          <a href="#" class="btn btn--light btn--lg" data-link="contacto" data-es="Asóciate con nosotros" data-en="Partner with us">Asóciate con nosotros</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ ESPIRAL 3D (decorativa) ============ -->
+    <section class="spiral" data-spiral aria-hidden="true"
+      data-words-es="COMPOSTA|TIERRA|BARRIO|BRIZNA|HUERTO|RUTA|BICI|SEMILLA"
+      data-words-en="COMPOST|SOIL|BLOCK|BRIZNA|GARDEN|ROUTE|BIKE|SEED">
+      <div class="spiral__stage"><div class="spiral__ring" data-spiral-ring></div><div class="spiral__vignette"></div></div>
+    </section>
+
+    <!-- ============ TRACCIÓN ============ -->
+    <section id="traccion" class="section traction">
+      <canvas class="traction__canvas" data-particles aria-hidden="true"></canvas>
+      <div class="traction__shade" aria-hidden="true"></div>
+      <div class="wrap">
+        <header class="head head--center" data-up>
+          <p class="eyebrow" data-es="Tracción temprana" data-en="Early traction">Tracción temprana</p>
+          <h2 class="h2 h2--xl" data-es="La lista de espera." data-en="The waitlist.">La lista de espera.</h2>
+          <p class="lead" data-es="Brizna es ficticia: aquí van números reales y su fecha de corte cuando existan." data-en="Brizna is fictional: real numbers and their cut-off date go here once they exist.">Brizna es ficticia: aquí van números reales y su fecha de corte cuando existan.</p>
+          <p class="status"><span class="status__dot" aria-hidden="true"></span><span data-es="[PENDIENTE: fecha de inicio y de corte de estos números]" data-en="[PENDING: start and cut-off date of these numbers]">[PENDIENTE: fecha de inicio y de corte de estos números]</span></p>
+        </header>
+        <!-- El HTML lleva el número REAL ("+50"); el JS lo pone en 0 y cuenta hasta data-count-to. -->
+        <div class="grid-4" data-assemble>
+          <article class="glass card card--sm"><p class="counter" data-count-to="">[PENDIENTE]</p><h3 class="counter__label" data-es="Hogares" data-en="Homes">Hogares</h3><p class="muted muted--sm" data-es="Registrados en la lista de espera." data-en="Signed up on the waitlist.">Registrados en la lista de espera.</p></article>
+          <article class="glass card card--sm"><p class="counter" data-count-to="">[PENDIENTE]</p><h3 class="counter__label" data-es="Edificios" data-en="Buildings">Edificios</h3><p class="muted muted--sm" data-es="Con administración interesada en una prueba." data-en="With management interested in a pilot.">Con administración interesada en una prueba.</p></article>
+          <article class="glass card card--sm"><p class="counter" data-count-to="">[PENDIENTE]</p><h3 class="counter__label" data-es="Huertos" data-en="Gardens">Huertos</h3><p class="muted muted--sm" data-es="Dispuestos a recibir composta." data-en="Willing to take the compost.">Dispuestos a recibir composta.</p></article>
+          <article class="glass card card--sm"><p class="counter" data-count-to="">[PENDIENTE]</p><h3 class="counter__label" data-es="Recolectores" data-en="Collectors">Recolectores</h3><p class="muted muted--sm" data-es="Con bici de carga, en proceso de alta." data-en="With a cargo bike, being onboarded.">Con bici de carga, en proceso de alta.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EQUIPO ============ -->
+    <section id="equipo" class="section">
+      <div class="wrap">
+        <header class="head head--center" data-up>
+          <h2 class="h2 h2--xl" data-es="El equipo." data-en="The team.">El equipo.</h2>
+          <p class="lead lead--dim" data-es="Equipo genérico de ejemplo: sin nombres ni fotos de personas reales." data-en="Generic sample team: no names or photos of real people.">Equipo genérico de ejemplo: sin nombres ni fotos de personas reales.</p>
+        </header>
+        <!-- Proyecto ficticio: roles genéricos y la inicial en vez de foto (SKILL.md §0). -->
+        <div class="founders" data-founders>
+          <article class="glass member">
+            <div class="member__photo" aria-hidden="true"><span>T</span></div>
+            <h3 class="member__name" data-es="Fundador" data-en="Founder">Fundador</h3>
+            <p class="member__role" data-es="CTO" data-en="CTO">CTO</p>
+            <p class="member__bio" data-es="Construye la app y el sistema que arma las rutas de las bicis de carga." data-en="Builds the app and the system that plans the cargo bike routes.">Construye la app y el sistema que arma las rutas de las bicis de carga.</p>
+          </article>
+          <article class="glass member member--featured">
+            <div class="member__photo" aria-hidden="true"><span>D</span></div>
+            <h3 class="member__name" data-es="Fundadora" data-en="Founder">Fundadora</h3>
+            <p class="member__role" data-es="CEO" data-en="CEO">CEO</p>
+            <p class="member__bio" data-es="Cierra alianzas con edificios, huertos y la alcaldía, y presenta el proyecto." data-en="Closes partnerships with buildings, gardens and the city, and pitches the project.">Cierra alianzas con edificios, huertos y la alcaldía, y presenta el proyecto.</p>
+          </article>
+          <article class="glass member">
+            <div class="member__photo" aria-hidden="true"><span>O</span></div>
+            <h3 class="member__name" data-es="Fundadora" data-en="Founder">Fundadora</h3>
+            <p class="member__role" data-es="COO" data-en="COO">COO</p>
+            <p class="member__bio" data-es="Coordina a los recolectores y la entrega de composta a cada huerto." data-en="Coordinates the collectors and the compost deliveries to each garden.">Coordina a los recolectores y la entrega de composta a cada huerto.</p>
+          </article>
+        </div>
+        <p class="eyebrow center" data-up data-es="Resto del equipo" data-en="Rest of the team">Resto del equipo</p>
+        <div class="crew" data-crew>
+          <article class="crew__item"><div class="member__photo member__photo--sm" aria-hidden="true"><span>D</span></div><h3 class="crew__name" data-es="Diseño" data-en="Design">Diseño</h3><p class="crew__role" data-es="Producto" data-en="Product">Producto</p><p class="muted muted--sm" data-es="Diseña la app y los botes." data-en="Designs the app and the bins.">Diseña la app y los botes.</p></article>
+          <article class="crew__item"><div class="member__photo member__photo--sm" aria-hidden="true"><span>L</span></div><h3 class="crew__name" data-es="Logística" data-en="Logistics">Logística</h3><p class="crew__role" data-es="Operación" data-en="Operations">Operación</p><p class="muted muted--sm" data-es="Planea turnos y zonas de recolección." data-en="Plans shifts and pickup zones.">Planea turnos y zonas de recolección.</p></article>
+          <article class="crew__item"><div class="member__photo member__photo--sm" aria-hidden="true"><span>C</span></div><h3 class="crew__name" data-es="Comunidad" data-en="Community">Comunidad</h3><p class="crew__role" data-es="Alianzas" data-en="Partnerships">Alianzas</p><p class="muted muted--sm" data-es="Acompaña a los huertos que reciben la composta." data-en="Supports the gardens that take the compost.">Acompaña a los huertos que reciben la composta.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DESCARGA ============ -->
+    <section id="descarga" class="section">
+      <div class="wrap wrap--narrow center">
+        <p class="eyebrow" data-up data-es="Consigue Brizna" data-en="Get Brizna">Consigue Brizna</p>
+        <h2 class="h2 h2--xl" data-up data-es="Descarga la app." data-en="Download the app.">Descarga la app.</h2>
+        <p class="lead" data-up data-es="Brizna es ficticia, así que no hay nada que descargar: cada plataforma muestra cómo se ve el botón mientras su enlace no existe." data-en="Brizna is fictional, so there is nothing to download: each platform shows how its button looks while the link doesn't exist yet.">Brizna es ficticia, así que no hay nada que descargar: cada plataforma muestra cómo se ve el botón mientras su enlace no existe.</p>
+
+        <!-- Un botón por plataforma; cada uno abre su <dialog>. Borra las que no existan. -->
+        <div class="platforms" data-up>
+          <button type="button" class="platform platform--main" data-open="dlg-android">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24A11.4 11.4 0 0 0 12 7.89c-1.71 0-3.33.37-4.77 1.02L5.05 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L5.8 9.48A9.4 9.4 0 0 0 1 17.15h22a9.4 9.4 0 0 0-4.8-7.67zM7 14.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Android</button>
+          <button type="button" class="platform" data-open="dlg-ios">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.5 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.2-2.98.81-.94 2.15-1.64 3.25-1.68.03.13.05.28.05.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.92 1.34-1.87 2.68-3.37 2.71-1.47.03-1.94-.87-3.62-.87-1.68 0-2.2.85-3.59.9-1.44.05-2.54-1.45-3.48-2.78-1.89-2.73-3.34-7.71-1.4-11.07.96-1.67 2.68-2.73 4.55-2.76 1.42-.03 2.76.96 3.62.96.86 0 2.48-1.18 4.18-1.01.71.03 2.71.29 4 2.18-.1.06-2.39 1.4-2.36 4.17.03 3.31 2.9 4.41 2.93 4.42z"/></svg>iOS</button>
+          <button type="button" class="platform" data-open="dlg-windows">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zm9.5 0H21v8.5h-8.5zM3 12.5h8.5V21H3zm9.5 0H21V21h-8.5z"/></svg>Windows</button>
+        </div>
+
+        <div class="demo" data-demo>
+          <p class="eyebrow eyebrow--pastel" data-es="Pruébala ahora" data-en="Try it now">Pruébala ahora</p>
+          <h3 class="h3 h3--xl" data-es="Explora Brizna antes de instalar." data-en="Explore Brizna before you install.">Explora Brizna antes de instalar.</h3>
+          <p class="muted" data-es="Cuando exista la demo, estas cuentas abrirán la app con datos simulados, sin registro." data-en="Once the demo exists, these accounts will open the app with simulated data, no sign-up.">Cuando exista la demo, estas cuentas abrirán la app con datos simulados, sin registro.</p>
+        </div>
+        <!-- Solo cuentas DEMO con datos simulados. Nunca credenciales reales. -->
+        <div class="grid-2 left" data-demo-cards>
+          <article class="glass card card--sm">
+            <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+            <h4 class="h4" data-es="Demo hogar" data-en="Home demo">Demo hogar</h4>
+            <p class="muted muted--sm" data-es="Abre un departamento con recolecciones agendadas." data-en="Opens an apartment with scheduled pickups.">Abre un departamento con recolecciones agendadas.</p>
+            <dl class="creds"><div><dt data-es="Correo" data-en="Email">Correo</dt><dd>[PENDIENTE: demo@…]</dd></div><div><dt data-es="Contraseña" data-en="Password">Contraseña</dt><dd>[PENDIENTE]</dd></div></dl>
+          </article>
+          <article class="glass card card--sm">
+            <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <h4 class="h4" data-es="Demo recolector" data-en="Collector demo">Demo recolector</h4>
+            <p class="muted muted--sm" data-es="Abre la ruta del día de un recolector." data-en="Opens a collector's route for the day.">Abre la ruta del día de un recolector.</p>
+            <dl class="creds"><div><dt data-es="Código" data-en="Code">Código</dt><dd>[PENDIENTE]</dd></div></dl>
+          </article>
+        </div>
+        <p class="eyebrow" data-es="Qué puedes probar" data-en="What you can try">Qué puedes probar</p>
+        <div class="grid-2 left tiles" data-tiles>
+          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><h5 data-es="Agendar recolección" data-en="Book a pickup">Agendar recolección</h5><p data-es="Elige día y hora para tu edificio." data-en="Pick a day and time for your building.">Elige día y hora para tu edificio.</p></div>
+          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2l3 11M5.5 17 9 9h6l-3 8M8 6h3"/></svg><h5 data-es="Seguir la bici" data-en="Follow the bike">Seguir la bici</h5><p data-es="Mira en el mapa cuándo llega a tu calle." data-en="See on the map when it reaches your street.">Mira en el mapa cuándo llega a tu calle.</p></div>
+          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg><h5 data-es="Historial del bote" data-en="Bin history">Historial del bote</h5><p data-es="Revisa a qué huerto llegó cada bote." data-en="Check which garden each bin reached.">Revisa a qué huerto llegó cada bote.</p></div>
+          <div class="tile"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg><h5 data-es="Mapa de huertos" data-en="Garden map">Mapa de huertos</h5><p data-es="Encuentra los huertos que reciben composta." data-en="Find the gardens that take compost.">Encuentra los huertos que reciben composta.</p></div>
+        </div>
+        <p class="note left" data-up><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>
+          <span data-es="La app pediría tu ubicación solo para mostrar la ruta del recolector. En la demo, las recolecciones y los avisos serían simulados." data-en="The app would ask for your location only to show the collector's route. In the demo, pickups and alerts would be simulated.">La app pediría tu ubicación solo para mostrar la ruta del recolector. En la demo, las recolecciones y los avisos serían simulados.</span></p>
+      </div>
+
+      <!-- Diálogos por plataforma (<dialog> nativo: Escape, foco atrapado, fondo inerte) -->
+      <dialog class="dlg" id="dlg-android" aria-labelledby="dlg-android-t">
+        <div class="glass dlg__card">
+          <span class="dlg__ghost" aria-hidden="true">A</span>
+          <button type="button" class="dlg__close" data-close aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <p class="eyebrow">Android</p>
+          <h3 class="h3" id="dlg-android-t" data-es="Instalación nativa" data-en="Native install">Instalación nativa</h3>
+          <p class="muted" data-es="Brizna todavía no está en Google Play: se instala desde el archivo descargado. Toma un minuto:" data-en="Brizna isn't on Google Play yet: it installs from the downloaded file. It takes a minute:">Brizna todavía no está en Google Play: se instala desde el archivo descargado. Toma un minuto:</p>
+          <ol class="steps">
+            <li data-es="Toca <strong>Instalar APK</strong> y espera a que baje el archivo." data-en="Tap <strong>Install APK</strong> and wait for the file to download.">Toca <strong>Instalar APK</strong> y espera a que baje el archivo.</li>
+            <li data-es="Abre el archivo (en notificaciones o en Descargas)." data-en="Open the file (from notifications or Downloads).">Abre el archivo (en notificaciones o en Descargas).</li>
+            <li data-es="Android pedirá permiso para instalar apps de esta fuente: actívalo." data-en="Android will ask to allow installs from this source: allow it.">Android pedirá permiso para instalar apps de esta fuente: actívalo.</li>
+            <li data-es="Toca <strong>Instalar</strong> y luego <strong>Abrir</strong>." data-en="Tap <strong>Install</strong>, then <strong>Open</strong>.">Toca <strong>Instalar</strong> y luego <strong>Abrir</strong>.</li>
+          </ol>
+          <p class="note" data-es="Si aparece “no verificada por Play Protect”, elige <strong>Instalar de todos modos</strong>: pasa con toda app fuera de la tienda." data-en="If you see “not verified by Play Protect”, choose <strong>Install anyway</strong>: it happens with any app outside the store.">Si aparece “no verificada por Play Protect”, elige <strong>Instalar de todos modos</strong>: pasa con toda app fuera de la tienda.</p>
+          <a href="#" class="btn btn--light btn--block" data-link="android" data-es="Instalar APK" data-en="Install APK">Instalar APK</a>
+          <a href="#" class="dlg__alt" data-link="web" data-es="O usa la versión web" data-en="Or use the web version">O usa la versión web</a>
+        </div>
+      </dialog>
+      <dialog class="dlg" id="dlg-ios" aria-labelledby="dlg-ios-t">
+        <div class="glass dlg__card">
+          <span class="dlg__ghost" aria-hidden="true">i</span>
+          <button type="button" class="dlg__close" data-close aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <p class="eyebrow">iOS</p>
+          <h3 class="h3" id="dlg-ios-t" data-es="Solo versión web" data-en="Web app only">Solo versión web</h3>
+          <p class="muted" data-es="Brizna aún no tiene app nativa para iOS. Usa la versión web completa desde Safari." data-en="Brizna has no native iOS app yet. Use the full web version from Safari.">Brizna aún no tiene app nativa para iOS. Usa la versión web completa desde Safari.</p>
+          <a href="#" class="btn btn--light btn--block" data-link="web" data-es="Ir a la versión web" data-en="Go to the web version">Ir a la versión web</a>
+        </div>
+      </dialog>
+      <dialog class="dlg" id="dlg-windows" aria-labelledby="dlg-windows-t">
+        <div class="glass dlg__card">
+          <span class="dlg__ghost" aria-hidden="true">W</span>
+          <button type="button" class="dlg__close" data-close aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <p class="eyebrow">Windows</p>
+          <h3 class="h3" id="dlg-windows-t" data-es="Panel de rutas" data-en="Route panel">Panel de rutas</h3>
+          <p class="muted" data-es="Para coordinar zonas y turnos de recolección desde una computadora. Portable: sin instalador." data-en="To coordinate pickup zones and shifts from a computer. Portable: no installer.">Para coordinar zonas y turnos de recolección desde una computadora. Portable: sin instalador.</p>
+          <ol class="steps">
+            <li data-es="Toca <strong>Descargar para Windows</strong> y espera el .zip." data-en="Tap <strong>Download for Windows</strong> and wait for the .zip.">Toca <strong>Descargar para Windows</strong> y espera el .zip.</li>
+            <li data-es="Descomprime la carpeta y abre <strong>brizna-panel.exe</strong>." data-en="Unzip the folder and open <strong>brizna-panel.exe</strong>.">Descomprime la carpeta y abre <strong>brizna-panel.exe</strong>.</li>
+            <li data-es="Si ves “Windows protegió tu PC”: <strong>Más información</strong> → <strong>Ejecutar de todas formas</strong> (apps sin firma de código)." data-en="If you see “Windows protected your PC”: <strong>More info</strong> → <strong>Run anyway</strong> (apps without code signing).">Si ves “Windows protegió tu PC”: <strong>Más información</strong> → <strong>Ejecutar de todas formas</strong> (apps sin firma de código).</li>
+          </ol>
+          <a href="#" class="btn btn--light btn--block" data-link="windows" data-es="Descargar para Windows" data-en="Download for Windows">Descargar para Windows</a>
+        </div>
+      </dialog>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <h2 class="h3" data-es="Data Room" data-en="Data Room">Data Room</h2>
+    <!-- Solo enlaces que existan y sean públicos. -->
+    <div class="dataroom">
+      <a href="#" data-link="repo" data-es="Código de este ejemplo" data-en="Source of this example">Código de este ejemplo</a>
+    </div>
+    <p class="footer__legal">© <span data-year>2026</span> Brizna · <span data-es="Proyecto ficticio de demostración" data-en="Fictional demo project">Proyecto ficticio de demostración</span></p>
+  </footer>
+</body>
+</html>
