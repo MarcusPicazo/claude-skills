@@ -29,7 +29,7 @@
   const reduced = root.classList.contains('reduced');
   const finePointer = matchMedia('(pointer: fine)').matches;
 
-  // Videos de fondo (hero y manifiesto). Llevan autoplay en el HTML para que se vean aun sin
+  // Videos (hero y frases fijadas). Llevan autoplay en el HTML para que se vean aun sin
   // JS; aquí solo: con movimiento reducido se detienen y queda el poster, y fuera de pantalla
   // se pausan para no gastar batería decodificando algo que nadie ve.
   $$('[data-bgvideo]').forEach((v) => {
@@ -468,8 +468,8 @@
   if (promo) {
     const steps = $$('[data-promo-step]', promo);
     const video = $('[data-promo-video]', promo);
+    const bgCanvas = $('[data-promo-bg]', promo);
     const band = 1 / steps.length, fade = band * .18;
-    let primed = false;
     ScrollTrigger.create({
       trigger: promo, start: 'top top', end: 'bottom bottom',
       onUpdate: (self) => {
@@ -481,16 +481,43 @@
           if (i === 0 && p < fade) o = Math.max(o, 0); // la primera no aparece antes de tiempo
           el.style.opacity = o;
         });
-        // Video opcional: solo pide un cuadro nuevo cuando el anterior terminó (SKILL.md, efectos §Promo)
-        if (video && video.duration && !video.seeking) video.currentTime = p * (video.duration - .05);
-      },
-      onEnter: async () => {
-        if (!video || primed) return;
-        primed = true;
-        if (video.preload === 'none') { video.preload = 'auto'; video.load(); }
-        try { await video.play(); video.pause(); } catch (e) { /* iOS: pinta el cuadro tras reproducir una vez */ }
       }
     });
+    // Video, como en Taylor: cada cuadro se dibuja en dos canvas, la tarjeta nítida y el fondo de
+    // detrás en chico (160×90, el CSS lo difumina y agranda). El <video> sigue reproduciéndose
+    // solo, en bucle, pero invisible: es la fuente. Así el video no queda como capa aparte encima
+    // del fondo WebGL. Al dibujarse solo mientras la sección está en pantalla, no gasta de más. (No
+    // se adelanta con el scroll: buscar cuadros con currentTime se ve a saltos.)
+    const frameCanvas = $('[data-promo-canvas]', promo);
+    if (video && bgCanvas && frameCanvas) {
+      const bctx = bgCanvas.getContext('2d');
+      const fctx = frameCanvas.getContext('2d');
+      const sizeFrame = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        frameCanvas.width = Math.round(frameCanvas.clientWidth * dpr) || 1280;
+        frameCanvas.height = Math.round(frameCanvas.clientHeight * dpr) || 720;
+      };
+      promo.classList.add('promo--live');
+      sizeFrame();
+      window.addEventListener('resize', sizeFrame);
+      const paint = (src) => {
+        fctx.drawImage(src, 0, 0, frameCanvas.width, frameCanvas.height);
+        bctx.drawImage(src, 0, 0, bgCanvas.width, bgCanvas.height);
+      };
+      if (video.poster) { const img = new Image(); img.onload = () => { if (video.readyState < 2) paint(img); }; img.src = video.poster; }
+      let raf = null;
+      const draw = () => {
+        if (video.readyState >= 2) paint(video);
+        raf = requestAnimationFrame(draw);
+      };
+      ScrollTrigger.create({
+        trigger: promo, start: 'top bottom', end: 'bottom top',
+        onToggle: (self) => {
+          if (self.isActive && raf === null) draw();
+          else if (!self.isActive && raf !== null) { cancelAnimationFrame(raf); raf = null; }
+        }
+      });
+    }
   }
 
   // Manifiesto: letras que se encienden y zoom que atraviesa
@@ -519,16 +546,12 @@
     statementTL?.scrollTrigger?.kill(); statementTL?.kill();
     buildStatement();
     const wrap = $('.statement__wrap', sec);
-    const bg = $('.bgvideo', sec);
     gsap.set(wrap, { scale: 1, opacity: 1 });
-    if (bg) gsap.set(bg, { opacity: 1 });
     statementTL = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 1.3 } });
     statementTL.to($$('.c', statementEl), { opacity: 1, y: 0, stagger: .02, ease: 'power2.out', duration: 3 })
       .to(wrap, { scale: 1, duration: 1.5 })
       .to(wrap, { scale: 60, ease: 'power4.in', duration: 4 })
       .to(wrap, { opacity: 0, ease: 'power2.in', duration: 2 }, '<');
-    // Ya sin frase, el video se apaga con el scroll para que la sección salga sin un corte recto.
-    if (bg) statementTL.to(bg, { opacity: 0, ease: 'none', duration: 1.5 });
   };
 
   // Espiral 3D de palabras — mismas medidas que apptaylor.com (js/animations.js):

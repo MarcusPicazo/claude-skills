@@ -10,7 +10,7 @@ phone mockup, pinned phrases, ecosystem bento, mission statement, the problem, t
 B2B, 3D word spiral, traction, team, downloads and Data Room. Texts in Spanish and English,
 switchable without reloading.
 
-![Scrolling through the landing page of Brizna, a fictional neighborhood compost app, over a deep green animated background: a three-column hero with “Composta sin vueltas”, a drawn phone showing the app’s main screen with demo data (“Tu cubeta” 70 % full, next bike pickup Thursday 8:00–9:00, a “Pedir recolección” button and the garden the compost goes to) and the giant “brizna” wordmark; pinned phrases about the four steps of the service; the ecosystem bento; a mission sentence that lights up and zooms past over a darkened video of sprouts growing out of compost; problem cards whose figures stay as “[PENDIENTE: cifra + fuente]”; the B2B section; a 3D spiral of compost words that stays full from start to end; generic team cards with an initial instead of a photo; and the download section with demo accounts still pending, ending on the Data Room.](../../docs/demos/landing-startup.gif)
+![Scrolling through the landing page of Brizna, a fictional neighborhood compost app, over a deep green animated background: a three-column hero with “Composta sin vueltas”, a drawn phone showing the app’s main screen with demo data (“Tu cubeta” 70 % full, next bike pickup Thursday 8:00–9:00, a “Pedir recolección” button and the garden the compost goes to) and the giant “brizna” wordmark; pinned phrases about the four steps of the service over a video of sprouts growing out of compost, shown in a rounded card with the same video blurred behind it; the ecosystem bento; a mission sentence that lights up and zooms past; problem cards whose figures stay as “[PENDIENTE: cifra + fuente]”; the B2B section; a 3D spiral of compost words that stays full from start to end; generic team cards with an initial instead of a photo; and the download section with demo accounts still pending, ending on the Data Room.](../../docs/demos/landing-startup.gif)
 
 **Open it:** double-click `index.html` (no build, no server needed). GSAP, ScrollTrigger, Lenis and
 the Inter font load from pinned CDN versions, so it needs internet; without them the page still
@@ -27,11 +27,12 @@ this folder.
 **Background videos:** both are in place, generated in Gemini (Veo) and kept as prompted below.
 Hero: a 1920×1080, 8 s clip of a cargo bike carrying compost crates down a tree-lined street,
 compressed to `video/hero.mp4` (H.264, 1920 px, no audio, 3.3 MB) and `video/hero-movil.mp4`
-(1080 px, 2.0 MB, served below 768 px), with `video/hero-poster.jpg` taken at 4.5 s. Manifesto:
-generated in Gemini (Veo) from a 1280×720,
-10 s clip, compressed to `video/manifiesto.mp4` (H.264, 1920 px, no audio, 2.2 MB) and
-`video/manifiesto-movil.mp4` (1080 px, 0.9 MB, served below 768 px), with `video/manifiesto-poster.jpg`
-taken at 7.5 s. Both were compressed as in [`SKILL.md` §2.4](../../landing-startup/SKILL.md).
+(1080 px, 2.0 MB, served below 768 px), with `video/hero-poster.jpg` taken at 4.5 s. Pinned
+phrases (the section right below the hero, as in Taylor): a 1280×720, 10 s clip of sprouts growing
+out of compost, compressed to `video/promo.mp4` (H.264, 1920 px, no audio, 2.2 MB) and
+`video/promo-movil.mp4` (1080 px, 0.9 MB, served below 768 px), with `video/promo-poster.jpg` taken
+at 7.5 s. The manifesto has no video, as in Taylor. White text on the phrases measures at least
+6.1:1 on the brightest frame of the video. Both were compressed as in [`SKILL.md` §2.4](../../landing-startup/SKILL.md).
 
 <details><summary>Gemini prompts for Brizna</summary>
 
@@ -47,11 +48,11 @@ faces. Photorealistic, shallow depth of field, light film grain. No audio.
 ```
 
 ```text
-Manifesto background (8 s): Cinematic 8-second background video, 16:9 landscape, 1080p. Extreme
-close-up of dark, rich compost soil with tiny green sprouts pushing through, drops of morning dew,
+Promo phrases video (8 s): Cinematic 8-second video, 16:9 landscape, 1080p, shown in a rounded card
+behind short white phrases. Extreme close-up of dark, rich compost soil with tiny green sprouts pushing through, drops of morning dew,
 a few leaves slowly settling. Camera: extremely slow push-in (dolly forward), no cuts, no shake.
-Lighting: moody and dark, deep shadows toward the edges and a soft glow in the center, so large white
-text on top stays easy to read. Color palette: deep forest green #0C4430 and emerald #17694A with
+Lighting: moody and dark, deep shadows and a soft glow in the center, so large white text on top
+stays easy to read. Color palette: deep forest green #0C4430 and emerald #17694A with
 warm brown accents, low saturation. Motion is gentle and continuous (drifting particles, slight
 breeze); the last frame matches the first so it loops seamlessly. No text, no letters, no logos,
 no watermarks, no UI, no people. Photorealistic, macro lens, light film grain. No audio.
@@ -63,8 +64,8 @@ no watermarks, no UI, no people. Photorealistic, macro lens, light film grain. N
 
 **Decisions made by default:** brand green `#17694A` (white text 6.6:1, and 5.1:1 at 82 % white),
 because the brighter `#2FA36B` gives only 3.2:1; shader tones `#0C4430` / `#17694A` / `#2E8F63` and
-pastel `#C8F1DA`; Inter / system stack as in the template; Spanish as the default language; no
-promo video in the pinned phrases; the phone
+pastel `#C8F1DA`; Inter / system stack as in the template; Spanish as the default language; the
+phone
 mockup shows the app's main screen with demo data, marked “DATOS DE DEMO”: “Tu cubeta” 70 % full, the
 next bike pickup on Thursday 8:00–9:00, a “Pedir recolección” button and the neighborhood garden the
 compost goes to (“Huerto Los Fresnos (demo)”, a made-up name); the spiral uses 12 compost words
@@ -103,10 +104,11 @@ apunta a esta carpeta.
 inglés. Hero: un clip de 1920×1080 y 8 s de una bici de carga con cajas de composta por una calle con
 árboles, comprimido en `video/hero.mp4` (H.264, 1920 px, sin audio, 3.3 MB) y `video/hero-movil.mp4`
 (1080 px, 2.0 MB, se usa por debajo de 768 px), con el poster `video/hero-poster.jpg` sacado del
-segundo 4.5. Manifiesto: se generó en Gemini (Veo) como un clip de 1280×720 y
-10 s, y se comprimió en `video/manifiesto.mp4` (H.264, 1920 px, sin audio, 2.2 MB) y
-`video/manifiesto-movil.mp4` (1080 px, 0.9 MB, se usa por debajo de 768 px), con el poster
-`video/manifiesto-poster.jpg` sacado del segundo 7.5. Los dos se comprimieron como dice [`SKILL.md` §2.4](../../landing-startup/SKILL.md).
+segundo 4.5. Frases fijadas (la sección justo debajo del hero, como en Taylor): un clip de
+1280×720 y 10 s de plántulas brotando de la composta, comprimido en `video/promo.mp4` (H.264,
+1920 px, sin audio, 2.2 MB) y `video/promo-movil.mp4` (1080 px, 0.9 MB, se usa por debajo de
+768 px), con el poster `video/promo-poster.jpg` sacado del segundo 7.5. El manifiesto no lleva
+video, como en Taylor. El texto blanco de las frases da al menos 6.1:1 en el cuadro más claro. Los dos se comprimieron como dice [`SKILL.md` §2.4](../../landing-startup/SKILL.md).
 
 **Verificador:** `landing-startup/scripts/verificar.cjs` corre en los tres modos (normal,
 `--reduced`, `--nojs`) a 1440 px y 375 px, sin ninguna ✗.
@@ -114,7 +116,7 @@ segundo 4.5. Manifiesto: se generó en Gemini (Veo) como un clip de 1280×720 y
 **Decisiones por defecto:** verde de marca `#17694A` (texto blanco 6.6:1, y 5.1:1 con el blanco al
 82 %), porque el verde más brillante `#2FA36B` solo da 3.2:1; tonos del shader `#0C4430` /
 `#17694A` / `#2E8F63` y pastel `#C8F1DA`; Inter / pila del sistema como en la plantilla; español como
-idioma por defecto; sin video en las frases fijadas; el celular muestra la pantalla principal de la app con datos de demo,
+idioma por defecto; el celular muestra la pantalla principal de la app con datos de demo,
 marcados "DATOS DE DEMO": "Tu cubeta" al 70 %, la próxima recolección en bici el jueves de 8:00 a
 9:00, el botón "Pedir recolección" y el huerto de la colonia al que va la composta ("Huerto Los
 Fresnos (demo)", nombre inventado); la espiral usa 12 palabras de composta y los iconos heredados

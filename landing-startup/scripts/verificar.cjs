@@ -8,7 +8,7 @@
      ✗ contadores [data-count-to] cuyo HTML no trae el número real (o que no son PENDIENTE);
      ✗ cifras (.num) en una tarjeta sin su .source;
      ✗ texto de relleno visible: PLACEHOLDER, lorem ipsum, "texto de ejemplo";
-     ✗ manifiesto (y hero) sin <video> con archivo existente y poster existente (obligatorio);
+     ✗ frases fijadas (promo) y hero sin <video> con archivo existente y poster existente (obligatorio);
      · lista los [PENDIENTE: …] visibles y los botones deshabilitados ("próximamente").
    Guarda capturas en <salida>/ para revisarlas a ojo (que no truene no significa que se vea bien).
 
@@ -184,13 +184,14 @@ fs.mkdirSync(outDir, { recursive: true });
     if (extra.sinFuente.length) issues.push(`cifras sin fuente (.source): ${extra.sinFuente.join(', ')}`);
     if (extra.deshabilitados.length) notes.push(`botones deshabilitados (destino pendiente en DESCARGAS): ${[...new Set(extra.deshabilitados)].join(', ')}`);
 
-    // Videos de fondo obligatorios (SKILL.md §2.4): el manifiesto siempre, y el hero también
-    // (Taylor lleva video ahí). Cada uno necesita un <video> con archivo que exista y un poster
-    // que exista. Las peticiones fallidas de esos mismos archivos se resumen en esta línea.
-    const videos = await page.evaluate(() => [['manifiesto', '[data-statement], .statement'], ['hero', '#hero, .hero']].map(([name, sel]) => {
+    // Videos obligatorios (SKILL.md §2.4): las frases fijadas (promo) y el hero, las dos secciones
+    // donde Taylor lleva video. El manifiesto no lleva video. Cada uno necesita un <video> con
+    // archivo que exista y un poster que exista. Las peticiones fallidas de esos mismos archivos
+    // se resumen en esta línea.
+    const videos = await page.evaluate(() => [['frases', '[data-promo], .promo'], ['hero', '#hero, .hero']].map(([name, sel]) => {
       const sec = document.querySelector(sel);
       if (!sec) return { name, sec: false };
-      const v = sec.querySelector('video');
+      const v = sec.querySelector('[data-promo-video]') || sec.querySelector('video');
       if (!v) return { name, sec: true, video: false };
       const srcs = [v.getAttribute('src') && v.src, ...[...v.querySelectorAll('source[src]')].map((s) => s.src)].filter(Boolean);
       const vis = getComputedStyle(v).display !== 'none' && getComputedStyle(v).visibility !== 'hidden';
@@ -201,7 +202,7 @@ fs.mkdirSync(outDir, { recursive: true });
     };
     const faltan = [], urlsFaltantes = [];
     for (const v of videos) {
-      if (!v.sec) { if (v.name === 'manifiesto') faltan.push('no hay sección de manifiesto'); continue; }
+      if (!v.sec) { if (v.name === 'frases') faltan.push('no hay sección de frases fijadas (promo)'); continue; }
       if (!v.video) { faltan.push(`${v.name}: sin <video>`); continue; }
       if (!v.srcs.length) faltan.push(`${v.name}: <video> sin archivo`);
       for (const u of v.srcs) if (!(await existe(u))) { faltan.push(`${v.name}: falta ${new URL(u).pathname.replace(/^\//, '')}`); urlsFaltantes.push(u); }
@@ -211,7 +212,7 @@ fs.mkdirSync(outDir, { recursive: true });
     }
     if (faltan.length) {
       for (let i = issues.length - 1; i >= 0; i--) if (urlsFaltantes.some((u) => issues[i].includes(u))) issues.splice(i, 1);
-      issues.push(`video de fondo obligatorio — ${faltan.join('; ')}. Sin video no se publica: genera el clip con el prompt de SKILL.md §2.4`);
+      issues.push(`video obligatorio — ${faltan.join('; ')}. Sin video no se publica: genera el clip con el prompt de SKILL.md §2.4`);
     }
 
     const uniq = [...new Set(issues)];

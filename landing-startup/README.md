@@ -11,8 +11,8 @@ try it.
 - **Floating pill navbar** that turns into glass, with an EN/ES toggle that switches without reloading.
 - **Three-column hero** over a looping background video: claim, a phone mockup drawn in HTML/SVG
   showing **your** product's main screen (never Taylor's map unless it's a mobility app), giant wordmark.
-- **Pinned scroll phrases**, **bento cards with ghost numbers**, **manifesto that you fly through**,
-  over its own darkened background video.
+- **Pinned scroll phrases** over a video (a rounded 16:9 card with the same video blurred behind
+  it, as in Taylor), **bento cards with ghost numbers**, **manifesto that you fly through**.
 - **Problem figures with sources**, comparison bars, **technology rows**, **B2B section**.
 - **3D word spiral**, **traction counters over a particle network**, **team**.
 - **Downloads per platform** (Android APK, iOS web app, Windows .zip) with install steps,
@@ -30,7 +30,7 @@ No build step (static HTML, CSS and JS with GSAP, ScrollTrigger and Lenis from a
 6. What can be downloaded today, and demo accounts.
 7. Languages and hosting.
 8. What your user sees on the app's main screen (that's what the phone mockup shows).
-9. The two background videos (hero and manifesto). They're required: if you don't have them,
+9. The two videos (hero and pinned phrases). They're required: if you don't have them,
    Claude gives you ready-to-paste Gemini (Veo) prompts plus the compression commands.
 
 It never invents figures, traction, testimonials or credentials: anything missing is
@@ -67,8 +67,8 @@ Sin build (HTML, CSS y JS estáticos; GSAP, ScrollTrigger y Lenis por CDN).
 **Qué te va a preguntar:** producto, color de marca, cifras del problema con fuente,
 tracción real con fecha, equipo, qué se puede descargar hoy y cuentas demo, idiomas y
 hosting, **qué ve tu usuario en la pantalla principal de la app** (eso dibuja en el celular
-del hero; el mapa de Taylor solo para apps de movilidad) y **los dos videos de fondo**
-(hero y manifiesto). Los videos son obligatorios: si no los tienes, te da los prompts en
+del hero; el mapa de Taylor solo para apps de movilidad) y **los dos videos**
+(hero y frases fijadas). Los videos son obligatorios: si no los tienes, te da los prompts en
 inglés listos para pegar en Gemini (Veo) y cómo comprimirlos. Nunca inventa cifras,
 tracción ni credenciales: lo que falte sale como `[PENDIENTE]`.
 

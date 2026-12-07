@@ -33,13 +33,29 @@ blanco 12 %, sombra. Transición .6 s `cubic-bezier(.16,1,.3,1)`.
 - Sección 400 vh, escenario `sticky` 100 lvh. Frases apiladas en la misma celda del grid.
 - Tramo por frase = 1/N; opacidad = `min(1, (p-a)/fade, (b-p)/fade)` con
   `fade = 18 %` del tramo. Calculado desde `progress`: funciona hacia atrás.
-- Video opcional (`[data-promo-video]`): `currentTime = p * (duration - .05)` **solo si
-  `!video.seeking`**; al entrar, `preload='auto'` + `play().then(pause)` (iOS no pinta el
-  cuadro buscado hasta reproducir una vez). Clip con GOP corto: `ffmpeg -i in.mp4 -an
-  -vf scale=1280:-2 -c:v libx264 -g 6 -crf 26 -movflags +faststart promo.mp4`.
-- Si quieres el fondo difuminado de Taylor (el mismo cuadro, grande y con blur detrás),
-  dibújalo en un canvas a 1/4 de resolución y deja que CSS lo estire; `blur()` sobre un
-  canvas a resolución completa redibujado en cada frame es carísimo.
+- Video (obligatorio, SKILL.md §2.4), con las capas de Taylor (`#promo-scroll`), de atrás
+  hacia adelante:
+  1. `.promo__backdrop > .promo__blur > canvas[data-promo-bg]` (160×90): el mismo cuadro,
+     estirado a toda la sección con `blur(25px) saturate(1.3) brightness(.7)` y
+     `scale(1.2)`. Dibujarlo en chico y dejar que CSS lo estire cuesta casi nada; `blur()`
+     sobre un canvas a resolución completa redibujado en cada frame es carísimo.
+  2. `.promo__glow`: degradado del color de marca, 50 % arriba y 60 % abajo.
+  3. `.promo__frame`: tarjeta 16:9, ancho `min(90vw, 1100px, 82 % del alto útil × 16/9)`,
+     radio 1rem, sombra `0 30px 80px rgb(0 0 0 / .45)`. Adentro, `canvas[data-promo-canvas]`
+     con el video nítido (a `devicePixelRatio`, máx. 2) y `.promo__shade`, un velo radial
+     (55 % al centro → 30 % en la orilla) para que las frases pasen AA.
+  4. Las frases, con `text-shadow`.
+- El `<video data-promo-video>` es solo la fuente: autoplay, muted, loop, playsinline, con
+  poster; con JS queda en `opacity: 0` y un `requestAnimationFrame` copia cada cuadro a los
+  dos canvas, solo mientras la sección está en pantalla. Como en Taylor, el video no queda
+  como capa aparte encima del fondo WebGL. Sin JS se ve el `<video>` directo; con movimiento
+  reducido, el poster.
+- Se reproduce en bucle, **no** amarrado al scroll: `currentTime` en cada evento de scroll se
+  ve a saltos (por eso Taylor lo cambió por hojas de sprites).
+- Entrada y salida sin corte recto: `.promo__blur` lleva `mask-image` en curva suave que
+  llega a cero antes del borde (`transparent 14%, .3 24%, #000 36%`… y simétrico abajo),
+  porque el blur de 25 px extiende lo opaco hasta el borde. El glow también termina en
+  transparente, y el video del hero se desvanece abajo (`mask-image` al 70 %).
 
 ## 5. Manifiesto con zoom
 
@@ -49,10 +65,8 @@ blanco 12 %, sombra. Transición .6 s `cubic-bezier(.16,1,.3,1)`.
 - Timeline scrub 1.3: letras a 1 (stagger .02, duración 3) → pausa (1.5) → `scale: 60`
   `power4.in` (4) con `opacity: 0` `power2.in` (2) arrancando junto (`'<'`).
 - Al cambiar de idioma: reconstruir y **matar y recrear** el timeline.
-- Video de fondo (obligatorio, SKILL.md §2.4) en el escenario sticky: borde superior
-  desvanecido con `mask-image` (queda bajo la nav) y, al final del timeline, ya sin frase,
-  `opacity: 0` en el video (duración 1.5): la sección sale fundida con el fondo, sin el corte
-  recto que deja un escenario oscuro al despegarse.
+- Sin video: la frase va sobre el fondo vivo, como en Taylor (el video va en las frases
+  fijadas, §4).
 
 ## 6. Entradas por sección (cada una distinta)
 

@@ -1,6 +1,6 @@
 ---
 name: landing-startup
-description: Crea la landing completa de una startup o app en el estilo de apptaylor.com — fondo vivo del color de la marca (shader WebGL), navbar flotante en píldora, hero de tres columnas con un mockup de celular hecho en HTML, frases fijadas por scroll, bento con números fantasma, manifiesto con zoom sobre video, cifras del problema, filas de tecnología, sección para organizaciones (B2B), espiral 3D de palabras, tracción con contadores y red de partículas, equipo, descarga por plataforma (Android, iOS, Windows) con pasos de instalación y cuentas demo, y Data Room, todo bilingüe sin recargar. Úsala cuando pidan "una landing como la de Taylor", una página de lanzamiento de una app o startup con lista de espera, tracción, equipo y descargas, o una landing para inversionistas, aceleradoras o concursos.
+description: Crea la landing completa de una startup o app en el estilo de apptaylor.com — fondo vivo del color de la marca (shader WebGL), navbar flotante en píldora, hero de tres columnas con un mockup de celular hecho en HTML, frases fijadas por scroll sobre un video, bento con números fantasma, manifiesto con zoom, cifras del problema, filas de tecnología, sección para organizaciones (B2B), espiral 3D de palabras, tracción con contadores y red de partículas, equipo, descarga por plataforma (Android, iOS, Windows) con pasos de instalación y cuentas demo, y Data Room, todo bilingüe sin recargar. Úsala cuando pidan "una landing como la de Taylor", una página de lanzamiento de una app o startup con lista de espera, tracción, equipo y descargas, o una landing para inversionistas, aceleradoras o concursos.
 ---
 
 # Landing de startup (estilo Taylor)
@@ -37,14 +37,14 @@ decisión que tomaste**.
    sus URLs, y si hay cuentas demo para probar sin registro.
 7. **Idiomas**: uno o dos (por defecto ES + EN con cambio sin recargar).
 8. **Destino**: HTML estático (por defecto, Netlify) o framework (Astro, Next, Vite).
-9. **Videos de fondo** (obligatorios, §2.4): ¿tiene un clip para el hero y otro para el
-   manifiesto? Si no, se le entrega el prompt para generarlos en Gemini (Veo).
+9. **Videos** (obligatorios, §2.4): ¿tiene un clip para el hero y otro para las frases
+   fijadas? Si no, se le entrega el prompt para generarlos en Gemini (Veo).
 
 | Falta | Valor por defecto |
 |---|---|
 | Color de marca | Pide uno. Si no hay, propone 3 opciones con contraste comprobado y usa la primera. |
 | Tipografía | Pila del sistema (`-apple-system, "SF Pro Display", Inter, system-ui`) + Inter de Google Fonts. Titulares 800, `letter-spacing: -0.04em`. |
-| Videos del hero y del manifiesto | **Obligatorios, sin excepción.** Si no hay, entrega los prompts de §2.4 adaptados a su producto, deja puestos los `<video>` con sus rutas y un poster provisional, y avisa que **no se publica** hasta tenerlos. Nunca un clip de banco ajeno cargado desde otro dominio. |
+| Videos del hero y de las frases fijadas | **Obligatorios, sin excepción.** Si no hay, entrega los prompts de §2.4 adaptados a su producto, deja puestos los `<video>` con sus rutas y un poster provisional, y avisa que **no se publica** hasta tenerlos. Nunca un clip de banco ajeno cargado desde otro dominio. |
 | Pantalla del celular del hero | La pantalla principal de **su** producto (§1.1). Nunca el mapa de Taylor, salvo productos de movilidad. |
 | Cifras, tracción, fechas | `[PENDIENTE: …]` visible. Nunca inventadas, nunca "aproximadas". |
 | Enlaces de descarga | `null` en `DESCARGAS` → el botón sale deshabilitado con "(próximamente)". |
@@ -66,9 +66,9 @@ Orden de la plantilla, igual que Taylor. Cada sección es un bloque independient
 |---|---|---|---|
 | 1 | **Nav flotante** | Píldora que se vuelve vidrio al bajar; idioma EN/ES; CTA "Descargar" | — |
 | 2 | **Hero 3 columnas** | Video de fondo + claim + mockup del celular (pantalla principal del producto) + wordmark gigante, 2 CTA, 2 sellos | — |
-| 3 | **Frases fijadas** (`[data-promo]`) | 3–4 frases cortas que cuentan el uso en 4 tiempos; opcional video que avanza con el scroll | no hay un flujo de uso que contar |
+| 3 | **Frases fijadas** (`[data-promo]`) | 3–4 frases cortas que cuentan el uso en 4 tiempos, **sobre un video** (tarjeta 16:9 + el mismo video difuminado detrás) | no hay un flujo de uso que contar |
 | 4 | **Ecosistema** | Bento 7/5/12 con números fantasma 01–03: los 3 pilares | — |
-| 5 | **Manifiesto** (`.statement`) | Una frase de misión que se arma letra por letra y te atraviesa, **sobre un video de fondo** | no hay una frase que valga 4 pantallas |
+| 5 | **Manifiesto** (`.statement`) | Una frase de misión que se arma letra por letra y te atraviesa, sobre el fondo vivo (sin video, como en Taylor) | no hay una frase que valga 4 pantallas |
 | 6 | **El problema** | 3 cifras con fuente + "por qué lo actual falla" + barras comparativas | no hay cifras con fuente (deja solo el texto) |
 | 7 | **Tecnología** | Filas numeradas: 3 capacidades concretas | — |
 | 8 | **Organizaciones (B2B)** | Quién paga y por qué; 3 casos; botón de contacto | el modelo es solo B2C |
@@ -144,32 +144,53 @@ Todo con **GSAP + ScrollTrigger + Lenis** (un solo reloj: Lenis avanza desde
 (`end: 'top 55%'` o antes) para dejar tiempo de lectura. Cada sección tiene una coreografía
 distinta para que no se sienta repetida. Recetas en `references/efectos.md`.
 
-### 2.4 Videos de fondo: obligatorios en el hero y en el manifiesto
+### 2.4 Videos: obligatorios en el hero y en las frases fijadas
 
-En Taylor el hero lleva un video a sangre completa debajo del contenido (autoplay, muted,
-loop, playsinline, `object-fit: cover`, al 20 % en gris con `mix-blend-mode: screen`, un
-velo del color de marca y una viñeta radial hacia negro). Esta skill usa la misma receta en
-el hero **y además en el manifiesto**, oscurecido para que la frase se lea encima (en
-apptaylor.com el manifiesto va sobre el shader; aquí es regla de la skill que también lleve
-video). **No se publica sin los dos videos.**
+Taylor lleva video en dos secciones, y esta skill también:
 
-Lo que ya trae la plantilla (no lo quites):
+- **Hero:** video a sangre completa debajo del contenido (autoplay, muted, loop, playsinline,
+  `object-fit: cover`, al 20 % en gris con `mix-blend-mode: screen`, un velo del color de
+  marca y una viñeta radial hacia negro). Aquí además se desvanece abajo para pasar a las
+  frases sin corte recto.
+- **Frases fijadas** (`#promo-scroll` en apptaylor.com, la sección justo debajo del hero):
+  una tarjeta 16:9 con el video nítido (esquinas redondeadas, sombra), y detrás el mismo
+  cuadro difuminado (`blur(25px) saturate(1.3) brightness(.7)`, agrandado 1.2×) llenando la
+  sección, con un degradado del color de marca más fuerte arriba y abajo. Las frases van
+  encima y cambian con el scroll. Como en Taylor, cada cuadro se dibuja en dos canvas (la
+  tarjeta y el fondo); el `<video>` es la fuente y queda invisible. Aquí además: velo radial
+  en la tarjeta para que las frases pasen AA, y el fondo se desvanece arriba y abajo para
+  entrar y salir sin corte recto.
+
+El **manifiesto no lleva video**: va sobre el fondo vivo (shader), como en Taylor.
+**No se publica sin los dos videos.**
+
+Lo que ya trae la plantilla en las frases (no lo quites):
 
 ```html
-<div class="bgvideo bgvideo--statement" aria-hidden="true" style="--poster: url('video/manifiesto-poster.jpg')">
-  <video class="bgvideo__media" data-bgvideo autoplay muted loop playsinline preload="auto" poster="video/manifiesto-poster.jpg">
-    <source src="video/manifiesto.mp4" type="video/mp4">
+<div class="promo__backdrop" aria-hidden="true">
+  <div class="promo__blur" style="--poster: url('video/promo-poster.jpg')"><canvas data-promo-bg width="160" height="90"></canvas></div>
+  <div class="promo__glow"></div>
+</div>
+<div class="promo__frame" aria-hidden="true" style="--poster: url('video/promo-poster.jpg')">
+  <video data-promo-video data-bgvideo autoplay muted loop playsinline preload="auto" poster="video/promo-poster.jpg">
+    <source src="video/promo.mp4" type="video/mp4">
   </video>
-  <div class="bgvideo__tint"></div><div class="bgvideo__vignette"></div>
+  <canvas data-promo-canvas></canvas>
+  <div class="promo__shade"></div>
 </div>
 ```
 
-- Rutas fijas: `video/hero.mp4` + `video/hero-poster.jpg`, `video/manifiesto.mp4` +
-  `video/manifiesto-poster.jpg`. Alójalos en el mismo sitio, nunca desde un CDN ajeno.
+- Rutas fijas: `video/hero.mp4` + `video/hero-poster.jpg`, `video/promo.mp4` +
+  `video/promo-poster.jpg`. Alójalos en el mismo sitio, nunca desde un CDN ajeno.
+- El video de las frases se reproduce solo, en bucle. No lo amarres al scroll con
+  `currentTime`: buscar cuadros así se ve a saltos (Taylor lo resolvió con hojas de sprites;
+  aquí basta el bucle).
 - Con `prefers-reduced-motion` solo se ve el poster (CSS oculta el video y `main.js` lo
   detiene); fuera de pantalla se pausa. Sin JS se reproduce igual (autoplay + muted).
-- `verificar.cjs` marca ✗ si a cualquiera de los dos le falta el `<video>`, el archivo o el
-  poster, y si con movimiento reducido sigue reproduciéndose.
+- Contraste: mide el texto blanco de cada frase sobre el peor cuadro del video (con el velo
+  de la tarjeta). Debe dar al menos 4.5:1; si no, sube el velo del centro de `.promo__shade`.
+- `verificar.cjs` marca ✗ si al hero o a las frases les falta el `<video>`, el archivo o el
+  poster, y si con movimiento reducido siguen reproduciéndose.
 
 **Si el usuario no tiene video**, dale estos prompts en inglés listos para pegar en Gemini
 (Veo), con lo que va entre corchetes ya llenado para **su** producto y su color (no los
@@ -189,23 +210,24 @@ recognizable faces. Photorealistic, shallow depth of field, light film grain. No
 ```
 
 ```text
-Manifesto background (8 s): Cinematic 8-second background video, 16:9 landscape, 1080p.
-[SCENE: one slow, emotional close-up that embodies the mission — e.g. "extreme close-up
-of dark, rich compost soil with tiny green sprouts pushing through, drops of morning dew,
-leaves slowly settling"]. Camera: extremely slow push-in (dolly forward), no cuts, no
-shake. Lighting: moody and dark, deep shadows toward the edges and a soft glow in the
-center, so large white text on top stays easy to read. Color palette: [brand tones, e.g.
-"deep forest green #0C4430 and emerald #17694A with warm brown accents"], low saturation.
-Motion is gentle and continuous (drifting particles, slight breeze); the last frame
-matches the first so it loops seamlessly. No text, no letters, no logos, no watermarks,
-no UI, no people. Photorealistic, macro lens, light film grain. No audio.
+Promo phrases video (8 s): Cinematic 8-second video, 16:9 landscape, 1080p, shown in a
+rounded card behind short white phrases. [SCENE: one slow, emotional close-up that
+embodies what the product does — e.g. "extreme close-up of dark, rich compost soil with
+tiny green sprouts pushing through, drops of morning dew, leaves slowly settling"]. Camera:
+extremely slow push-in (dolly forward), no cuts, no shake. Lighting: moody and dark, deep
+shadows and a soft glow in the center, so large white text on top stays easy to read.
+Color palette: [brand tones, e.g. "deep forest green #0C4430 and emerald #17694A with warm
+brown accents"], low saturation. Motion is gentle and continuous (drifting particles,
+slight breeze); the last frame matches the first so it loops seamlessly. No text, no
+letters, no logos, no watermarks, no UI, no people. Photorealistic, macro lens, light film
+grain. No audio.
 ```
 
 Comprímelo (sin audio, H.264, `-preset veryfast`, ancho 1920, < 4 MB):
 
 ```bash
-ffmpeg -i descarga.mp4 -an -vf "scale=1920:-2,fps=24" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -movflags +faststart video/manifiesto.mp4
-ls -lh video/manifiesto.mp4   # si pasa de 4 MB, repite con -crf 30 (o 32)
+ffmpeg -i descarga.mp4 -an -vf "scale=1920:-2,fps=24" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -movflags +faststart video/promo.mp4
+ls -lh video/promo.mp4   # si pasa de 4 MB, repite con -crf 30 (o 32)
 ```
 
 Versión para celular (ancho 1080). Taylor no la usa, así que la plantilla carga un solo
@@ -213,16 +235,16 @@ archivo; si quieres ahorrar datos en celular, sácala y pon su `<source>` **ante
 de 1920:
 
 ```bash
-ffmpeg -i descarga.mp4 -an -vf "scale=1080:-2,fps=24" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -movflags +faststart video/manifiesto-movil.mp4
+ffmpeg -i descarga.mp4 -an -vf "scale=1080:-2,fps=24" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -movflags +faststart video/promo-movil.mp4
 ```
 ```html
-<source src="video/manifiesto-movil.mp4" media="(max-width: 767px)" type="video/mp4">
+<source src="video/promo-movil.mp4" media="(max-width: 767px)" type="video/mp4">
 ```
 
 Poster (el primer cuadro, para que no "salte" al arrancar el video):
 
 ```bash
-ffmpeg -i video/manifiesto.mp4 -frames:v 1 -q:v 4 video/manifiesto-poster.jpg
+ffmpeg -i video/promo.mp4 -frames:v 1 -q:v 4 video/promo-poster.jpg
 ```
 
 Lo mismo con `hero.mp4` / `hero-poster.jpg`. Mientras llegan los videos, deja un poster
@@ -293,8 +315,9 @@ provisional (un degradado de los tonos de la marca) y enlístalo en Pendientes.
 17. **Mockup de Taylor en otro producto**: el mapa con un coche y "¿A dónde vamos?" en una
     app que no es de transporte. El celular muestra la pantalla principal del producto
     (§1.1).
-18. **Manifiesto o hero sin video**: la sección queda plana y no se parece a la
-    referencia. Son obligatorios (§2.4).
+18. **Frases fijadas o hero sin video**: la sección queda plana y no se parece a la
+    referencia. Son obligatorios (§2.4). Y al revés: el video va en las frases, no en el
+    manifiesto (en Taylor el manifiesto va sobre el fondo vivo).
 
 ## 5. Flujo de trabajo
 
@@ -306,7 +329,7 @@ provisional (un degradado de los tonos de la marca) y enlístalo en Pendientes.
 4. Dibuja en el celular del hero la pantalla principal de **su** app (§1.1 y
    `references/secciones.md` §Hero): HTML/SVG, no una captura, con datos de demo marcados.
    Cambia también las 12 palabras de la espiral y cualquier icono que venga de Taylor.
-4b. Videos (§2.4): coloca `video/hero.mp4`, `video/manifiesto.mp4` y sus posters. Si no los
+4b. Videos (§2.4): coloca `video/hero.mp4`, `video/promo.mp4` y sus posters. Si no los
    hay, entrega los prompts de Gemini ya adaptados y deja los posters provisionales.
 5. Llena `DESCARGAS` y las cuentas demo; quita los diálogos de plataformas que no existan.
 6. Revisa a 375 px y a 1440 px, con y sin JS.
@@ -319,7 +342,7 @@ provisional (un degradado de los tonos de la marca) y enlístalo en Pendientes.
    ```
    El script revisa consola, peticiones, desborde horizontal, que baje y suba completo,
    **contraste del texto blanco sobre el color de marca**, contadores sin número en el HTML,
-   botones de descarga sin destino, cifras sin fuente y **videos de fondo faltantes**.
+   botones de descarga sin destino, cifras sin fuente y **videos faltantes** (hero y frases).
    Revisa las capturas a ojo (la espiral: llena de principio a fin, nada en espejo, nada
    detrás de la nav).
 8. Entrega (§6).
@@ -347,6 +370,7 @@ Siempre incluye:
 - [ ] 375 px: sin desborde horizontal (espiral, hero, decoraciones).
 - [ ] El celular del hero muestra la pantalla principal de este producto (no el mapa de
       Taylor, salvo movilidad), con datos de demo marcados.
-- [ ] Hero y manifiesto con `<video>` propio + poster; con movimiento reducido solo poster.
+- [ ] Hero y frases fijadas con `<video>` propio + poster; con movimiento reducido solo poster.
+- [ ] Cada frase pasa 4.5:1 sobre el peor cuadro del video; la sección entra y sale sin corte recto.
 - [ ] Espiral: llena al 0, 25, 50, 75 y 100 %, sin palabras en espejo ni detrás de la nav.
 - [ ] `verificar.cjs` sin ✗ en los tres modos; capturas revisadas.

@@ -72,9 +72,13 @@ Sección de 400 vh con escenario sticky. 3–4 frases de 2–4 palabras que narr
 "Pide tu viaje." → "Fácil y rápido." → "Tu Taylor ha llegado." → "Conductoras de confianza."
 Cada frase ocupa un tramo igual y entra/sale con un fundido del 18 % del tramo.
 
-Opcional: un video del producto (un solo archivo con los clips unidos, GOP corto `-g 6`,
-720p, sin audio) que avanza con el scroll en el `<video data-promo-video>`. Sin video, las
-frases van sobre el fondo con un mockup grande o solo tipografía.
+Detrás, **siempre**, un video propio (`video/promo.mp4` + `video/promo-poster.jpg`;
+opcional `video/promo-movil.mp4` para menos de 768 px). Va como en Taylor: una tarjeta 16:9
+al centro con el video nítido y, llenando la sección, el mismo cuadro difuminado y
+oscurecido, con un degradado del color de marca arriba y abajo. Una imagen lenta y emocional
+de lo que hace el producto, sin texto ni logos. Las frases van encima, en blanco, y deben
+pasar 4.5:1 sobre el peor cuadro (la tarjeta lleva un velo radial). Si no hay video, el
+prompt para generarlo está en SKILL.md §2.4.
 
 ## Ecosistema
 
@@ -91,9 +95,8 @@ el scroll y luego la cámara la atraviesa (zoom ×60). "No construimos una aplic
 Diseñamos un ecosistema de seguridad absoluto, donde cada trayecto es un manifiesto de
 libertad."
 
-Detrás, **siempre**, un video propio (`video/manifiesto.mp4` + poster) oscurecido para que
-la frase se lea: una imagen lenta y emocional de la misión, sin texto ni logos. Si no hay,
-el prompt para generarlo está en SKILL.md §2.4.
+Va sobre el fondo vivo (el shader de la marca), **sin video**, como en Taylor. El video va
+en las frases fijadas.
 
 ## El problema
 
