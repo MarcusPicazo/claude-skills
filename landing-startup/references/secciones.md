@@ -1,12 +1,18 @@
 # Secciones: qué va en cada una
 
-Fórmula de cada bloque de la plantilla, con longitudes y el ejemplo de Taylor
-(apptaylor.com) como referencia de tono. Los ejemplos sirven para entender la forma; no
-los copies a otro producto.
+Fórmula de cada bloque: **qué información lleva y cuánto mide**. Eso es fijo. Cómo se ve
+(layout, tipografía, color, forma) sale de la dirección de arte y de `references/variantes.md`,
+y cómo suena, del tono elegido (`variantes.md` §9).
+
+Los ejemplos entre comillas son de Taylor (apptaylor.com) o de la plantilla y sirven para
+entender la forma. **No los copies**: "El ecosistema [Producto].", "La lista de espera.",
+"Tecnología extrema.", "DESCUBRE MÁS", "Asóciate con nosotros" se reescriben siempre en el
+tono del proyecto (`scripts/revisar-plantilla.cjs` marca ✗ si quedan).
 
 Reglas para todos los textos:
-- Titulares de sección: 2–6 palabras, terminan en punto. ("El problema." no; "El costo
-  oculto de la inseguridad." sí: dice algo.)
+- Titulares de sección: 2–6 palabras que dicen algo ("El problema." no; "El costo oculto de
+  la inseguridad." sí). Terminar en punto es un recurso del tono sobrio y del de Taylor, no
+  una regla: el tono juguetón puede preguntar o exclamar.
 - Etiqueta (eyebrow) arriba del titular: 1–3 palabras en MAYÚSCULAS.
 - Párrafo de entrada: ≤ 35 palabras.
 - Tarjeta: título ≤ 4 palabras + texto ≤ 30 palabras.
@@ -22,6 +28,11 @@ Reglas para todos los textos:
 
 ## Hero
 
+Contenido fijo: etiqueta, `<h1>` con el claim, frase de valor, 2 botones, 2 sellos, el
+celular con la pantalla del producto y el video de fondo. La composición cambia por proyecto
+(`variantes.md` §4: tres columnas, dividido, póster o nombre a sangre). Lo que sigue describe
+la de tres columnas (H1), que es la de la plantilla.
+
 Tres columnas en escritorio (25 % / 50 % / 25 %); en móvil se apila: mockup, wordmark,
 CTA, sellos. La columna izquierda se oculta en móvil, así que **el `<h1>` no puede vivir
 solo ahí**: la plantilla pone el claim en el `<h1>` de la columna derecha junto al
@@ -30,7 +41,7 @@ wordmark en escritorio y móvil; la izquierda lleva la etiqueta y la frase de va
 - **Izquierda**: píldora ("Tecnología de punta"), claim en 2 líneas ("MOVILIDAD / SEGURA"),
   frase de valor en itálica ≤ 25 palabras.
 - **Fondo**: video propio a sangre completa (`video/hero.mp4` + poster), tenue y en gris
-  como en Taylor (SKILL.md §2.4).
+  como en Taylor (SKILL.md §3.4).
 - **Centro — mockup del celular** (HTML + SVG, inclinado −5° que se endereza en hover;
   su ancho también se limita por el alto de la pantalla para que quepa entero en laptops de 720 px).
   Muestra **la pantalla principal del producto del usuario**: lo que ve al abrir la app
@@ -78,13 +89,13 @@ al centro con el video nítido y, llenando la sección, el mismo cuadro difumina
 oscurecido, con un degradado del color de marca arriba y abajo. Una imagen lenta y emocional
 de lo que hace el producto, sin texto ni logos. Las frases van encima, en blanco, y deben
 pasar 4.5:1 sobre el peor cuadro (la tarjeta lleva un velo radial). Si no hay video, el
-prompt para generarlo está en SKILL.md §2.4.
+prompt para generarlo está en SKILL.md §3.4.
 
 ## Ecosistema
 
-Titular "El Ecosistema [Producto]." + una frase. Bento de 3 tarjetas: 7 + 5 columnas y una
-de 12 horizontal (icono a la izquierda, línea divisoria, texto). Cada tarjeta: icono de
-trazo 1.5 en el tono pastel, número fantasma, título y texto. Los 3 pilares responden
+Titular propio (no "El ecosistema [Producto].": eso es de Taylor) + una frase. Tres pilares,
+cada uno con icono, número, título y texto. La composición sale de `variantes.md` §5: 7/5/12
+con números fantasma (la de la plantilla), columnas editoriales, mosaico o stickers. Los 3 pilares responden
 "¿por qué esto es distinto?" — en Taylor: Estándar universal, Trazabilidad total,
 Impacto social.
 

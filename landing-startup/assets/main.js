@@ -1,5 +1,5 @@
 /* =========================================================================
-   Landing de startup (estilo Taylor) — main.js
+   Landing de startup — main.js (base técnica: no depende del diseño elegido)
    1. Configuración (enlaces)        5. Fondo WebGL
    2. Lo funcional (sin librerías)   6. Cursor y aviso de scroll
    3. Idioma                         7. Animaciones (GSAP + ScrollTrigger + Lenis)
@@ -11,7 +11,7 @@
 
   // --- 1. CONFIGURACIÓN ---------------------------------------------------
   // Un solo lugar para todos los destinos. null = el botón sale deshabilitado con
-  // "(próximamente)". Nunca dejes un href="#" vivo (SKILL.md §4.11).
+  // "(próximamente)". Nunca dejes un href="#" vivo (SKILL.md §5.11).
   const DESCARGAS = {
     android: null,        // 'app/producto-v0.1.0.apk'
     web: null,            // 'https://app.example.com'
@@ -158,7 +158,8 @@
     const canvas = $('[data-particles]');
     if (!canvas || reduced) return;
     const ctx = canvas.getContext('2d');
-    const color = getComputedStyle(root).getPropertyValue('--brand-pastel').trim() || '#FFD3E6';
+    const color = getComputedStyle(root).getPropertyValue('--accent').trim() || '#FFD3E6';
+    const fg = (getComputedStyle(root).getPropertyValue('--fg').trim() || '255 255 255').split(/[\s,]+/).join(',');
     const PER = innerWidth < 640 ? 16 : 26;
     const pts = [];
     let W = 0, H = 0, mx = 0, my = 0, cx = 0, cy = 0, raf = null, t = 0;
@@ -190,7 +191,7 @@
       for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
         const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d = dx * dx + dy * dy;
         if (d < max2) {
-          ctx.strokeStyle = `rgba(255,255,255,${(1 - d / max2) * .45})`;
+          ctx.strokeStyle = `rgba(${fg},${(1 - d / max2) * .45})`;
           ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
         }
       }
@@ -213,8 +214,8 @@
   };
 
   // --- 5. FONDO WEBGL -----------------------------------------------------
-  // Un quad a pantalla completa con dos capas de ruido simplex que mezclan --brand-deep,
-  // --brand y --brand-soft. WebGL puro (sin Three.js). Se dibuja a media resolución:
+  // Un quad a pantalla completa con dos capas de ruido simplex que mezclan --bg-1,
+  // --bg-2 y --bg-3 (los 3 tonos de fondo de la dirección de arte). WebGL puro (sin Three.js). Se dibuja a media resolución:
   // el ruido es suave y no se nota, y cuesta 1/4.
   const initBackground = () => {
     const canvas = $('[data-bg-canvas]');
@@ -222,7 +223,9 @@
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) return;
     const css = getComputedStyle(root);
-    const rgb = (v) => { const h = css.getPropertyValue(v).trim().replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
+    // Acepta cualquier color CSS (hex, rgb(), hsl(), oklch()…): el canvas 2D lo normaliza a #rrggbb.
+    const norm = document.createElement('canvas').getContext('2d');
+    const rgb = (v) => { norm.fillStyle = '#000'; norm.fillStyle = css.getPropertyValue(v).trim() || '#000'; const h = norm.fillStyle.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
     const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     const fs = `precision mediump float;
       uniform float t;uniform float s;uniform vec2 r;uniform vec3 c1;uniform vec3 c2;uniform vec3 c3;
@@ -250,7 +253,7 @@
     const loc = gl.getAttribLocation(prog, 'p');
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const u = (n) => gl.getUniformLocation(prog, n);
-    gl.uniform3fv(u('c1'), rgb('--brand-deep')); gl.uniform3fv(u('c2'), rgb('--brand')); gl.uniform3fv(u('c3'), rgb('--brand-soft'));
+    gl.uniform3fv(u('c1'), rgb('--bg-1')); gl.uniform3fv(u('c2'), rgb('--bg-2')); gl.uniform3fv(u('c3'), rgb('--bg-3'));
     const SCALE = .5;
     let scrollMax = 1, cur = 0, raf = null;
     const size = () => {
@@ -500,8 +503,15 @@
       promo.classList.add('promo--live');
       sizeFrame();
       window.addEventListener('resize', sizeFrame);
+      // Recorte tipo "cover": la tarjeta puede ser 16:9, a pantalla completa o vertical según la
+      // variante de las frases (references/variantes.md); el video nunca se deforma.
+      const cover = (ctx, src, w, h) => {
+        const sw = src.videoWidth || src.naturalWidth || w, sh = src.videoHeight || src.naturalHeight || h;
+        const k = Math.max(w / sw, h / sh), dw = sw * k, dh = sh * k;
+        ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      };
       const paint = (src) => {
-        fctx.drawImage(src, 0, 0, frameCanvas.width, frameCanvas.height);
+        cover(fctx, src, frameCanvas.width, frameCanvas.height);
         bctx.drawImage(src, 0, 0, bgCanvas.width, bgCanvas.height);
       };
       if (video.poster) { const img = new Image(); img.onload = () => { if (video.readyState < 2) paint(img); }; img.src = video.poster; }

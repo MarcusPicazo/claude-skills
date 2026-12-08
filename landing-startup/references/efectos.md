@@ -33,7 +33,7 @@ blanco 12 %, sombra. Transición .6 s `cubic-bezier(.16,1,.3,1)`.
 - Sección 400 vh, escenario `sticky` 100 lvh. Frases apiladas en la misma celda del grid.
 - Tramo por frase = 1/N; opacidad = `min(1, (p-a)/fade, (b-p)/fade)` con
   `fade = 18 %` del tramo. Calculado desde `progress`: funciona hacia atrás.
-- Video (obligatorio, SKILL.md §2.4), con las capas de Taylor (`#promo-scroll`), de atrás
+- Video (obligatorio, SKILL.md §3.4), con las capas de Taylor (`#promo-scroll`), de atrás
   hacia adelante:
   1. `.promo__backdrop > .promo__blur > canvas[data-promo-bg]` (160×90): el mismo cuadro,
      estirado a toda la sección con `blur(25px) saturate(1.3) brightness(.7)` y

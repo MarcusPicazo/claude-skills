@@ -13,7 +13,7 @@ build the same kind of project again — with the same quality — for anyone.
 | Skill | What it does | Who it's for |
 |---|---|---|
 | [`landing-cinematica`](landing-cinematica/) | Scroll-driven animated landing pages in two styles: **product / startup** and **cinematic walkthrough**. | Developers, designers and studios building launch pages, product pages or visual storytelling for a place or project. |
-| [`landing-startup`](landing-startup/) | The full launch page of a startup or app in the style of apptaylor.com: problem with sourced figures, technology, B2B, traction, team, downloads per platform and Data Room, bilingual. | Founders and developers launching an app or applying to accelerators, contests or investors. |
+| [`landing-startup`](landing-startup/) | The full launch page of a startup or app with the structure and effects of apptaylor.com and its own art direction (you pick one of 2–3 proposals): problem with sourced figures, technology, B2B, traction, team, downloads per platform and Data Room, bilingual. | Founders and developers launching an app or applying to accelerators, contests or investors. |
 | [`experiencia-3d-educativa`](experiencia-3d-educativa/) | Turns a class topic into an interactive 3D web experience with a quiz. | Teachers and developers creating science, geography or astronomy activities for students. |
 
 ### `landing-cinematica`
@@ -135,7 +135,7 @@ cualquier persona.
 | Skill | Qué hace | Para quién |
 |---|---|---|
 | [`landing-cinematica`](landing-cinematica/) | Landings animadas por scroll en dos estilos: **producto / startup** y **recorrido cinematográfico**. | Desarrolladores, diseñadores y estudios que hacen páginas de lanzamiento, de producto o storytelling visual de un lugar o proyecto. |
-| [`landing-startup`](landing-startup/) | La landing completa de una startup o app al estilo de apptaylor.com: problema con cifras y fuentes, tecnología, B2B, tracción, equipo, descargas por plataforma y Data Room, bilingüe. | Fundadores y desarrolladores que lanzan una app o aplican a aceleradoras, concursos o inversionistas. |
+| [`landing-startup`](landing-startup/) | La landing completa de una startup o app con la estructura y los efectos de apptaylor.com y una dirección de arte propia (eliges entre 2–3 propuestas): problema con cifras y fuentes, tecnología, B2B, tracción, equipo, descargas por plataforma y Data Room, bilingüe. | Fundadores y desarrolladores que lanzan una app o aplican a aceleradoras, concursos o inversionistas. |
 | [`experiencia-3d-educativa`](experiencia-3d-educativa/) | Convierte un tema de clase en una experiencia web 3D interactiva con quiz. | Docentes y desarrolladores que crean actividades de ciencias, geografía o astronomía para alumnos. |
 
 ### `landing-cinematica`
