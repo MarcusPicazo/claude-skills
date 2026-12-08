@@ -49,12 +49,22 @@ const token = (css, name) => {
 };
 const norm = (s) => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const variante = (html, re) => (html.match(re) || [])[1] || null;
+// Modo de paleta según la luminancia de --bg: dos fondos crema distintos siguen siendo "papel claro".
+const modoPaleta = (v) => {
+  const m = (v || '').trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m) return null;
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const [r, g, b] = [0, 2, 4].map((i) => lin(parseInt(m[1].slice(i, i + 2), 16)));
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return L > 0.6 ? 'paleta clara' : L < 0.02 ? 'paleta oscura' : 'marca a sangre';
+};
 // Si el HTML no anota data-variante (landings hechas antes de las variantes), se deduce de las clases.
 const deducir = (html, re, siNo) => (re.test(html) ? siNo : null);
 const decisiones = (p) => ({
   tipografia: norm(token(p.css, '--font-display') || token(p.css, '--font')),
   cuerpo: norm(token(p.css, '--font-body') || token(p.css, '--font')),
   fondo: norm(token(p.css, '--bg')),
+  paleta: modoPaleta(token(p.css, '--bg')),
   marca: norm(token(p.css, '--brand')),
   hero: variante(p.html, /data-variante="(hero-[^"]+)"/) || deducir(p.html, /class="hero__left"[\s\S]*class="hero__right"/, 'hero-tres-columnas'),
   bento: variante(p.html, /data-variante="(bento-[^"]+)"/) || deducir(p.html, /id="ecosistema"[\s\S]*?span-7[\s\S]*?span-5[\s\S]*?span-12/, 'bento-7-5-12'),
@@ -139,9 +149,9 @@ for (const c of contra) {
   if (path.resolve(c) === path.resolve(dir)) continue;
   let o;
   try { o = decisiones(leer(c)); } catch (e) { avisos.push(`no pude leer ${c}: ${e.message}`); continue; }
-  const rep = ['tipografia', 'fondo', 'hero', 'bento', 'frases', 'celular', 'tarjetas', 'botones'].filter((k) => P[k] && P[k] === o[k]);
-  if (rep.length >= 4) errores.push(`se parece demasiado a ${c}: repite ${rep.join(', ')}`);
-  else if (rep.length) avisos.push(`comparte con ${c}: ${rep.join(', ')}`);
+  const rep = ['tipografia', 'paleta', 'hero', 'bento', 'frases', 'celular', 'tarjetas', 'botones'].filter((k) => P[k] && P[k] === o[k]);
+  if (rep.length >= 4) errores.push(`se parece demasiado a ${c}: repite ${rep.map((k) => (k === 'paleta' ? P.paleta : k)).join(', ')}`);
+  else if (rep.length) avisos.push(`comparte con ${c}: ${rep.map((k) => (k === 'paleta' ? P.paleta : k)).join(', ')}`);
 }
 
 // --- Reporte -----------------------------------------------------------------------------

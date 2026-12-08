@@ -13,9 +13,10 @@
    Guarda capturas en <salida>/ para revisarlas a ojo (que no truene no significa que se vea bien).
 
    Uso:
-     node verificar.cjs http://localhost:8000/ [--out capturas] [--reduced] [--nojs] [--libs DIR] [--chrome RUTA]
+     node verificar.cjs http://localhost:8000/ [--out capturas] [--reduced] [--nojs] [--libs DIR] [--sin-fuentes] [--chrome RUTA]
    --libs DIR: sirve gsap.min.js, ScrollTrigger.min.js, lenis.min.js y lenis.css desde DIR cuando
-               el CDN está bloqueado (sandbox, red corporativa); las fuentes de Google se omiten.
+               el CDN está bloqueado (sandbox, red corporativa).
+   --sin-fuentes: omite Google Fonts si la red no llega (las capturas saldrán con la fuente de respaldo).
    --chrome RUTA: usa ese Chrome/Chromium en vez del de Playwright (o variable CHROME_PATH).
    Requiere Playwright (`npm i -D playwright && npx playwright install chromium`). */
 const { chromium } = require('playwright');
@@ -30,6 +31,7 @@ const libsDir = opt('--libs');
 const reduced = args.includes('--reduced');
 const nojs = args.includes('--nojs');
 const borrador = args.includes('--borrador');
+const sinFuentes = args.includes('--sin-fuentes');
 const chromePath = opt('--chrome') || process.env.CHROME_PATH || undefined;
 const MARCA = 'landing-cinematica:placeholder'; // compatible con placeholders.py de landing-cinematica // la escribe placeholders.py en los metadatos
 const RELLENO = /\bPLACEHOLDER\b|lorem ipsum|texto de ejemplo|sample text/i;
@@ -67,8 +69,10 @@ fs.mkdirSync(outDir, { recursive: true });
         const file = route.request().url().split('/').pop();
         route.fulfill({ path: path.join(libsDir, file), contentType: file.endsWith('.css') ? 'text/css' : 'application/javascript' });
       });
-      await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     }
+    // Las fuentes son parte de la dirección de arte: se cargan de verdad salvo que la red no
+    // llegue a Google Fonts (--sin-fuentes). Sin ellas, las capturas no muestran el diseño real.
+    if (sinFuentes) await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForTimeout(800);
     const tag = `${vp.width}px${reduced ? '-reduced' : ''}${nojs ? '-nojs' : ''}`;

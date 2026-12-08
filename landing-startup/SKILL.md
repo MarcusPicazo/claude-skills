@@ -114,7 +114,10 @@ Reglas:
 2. **Que respondan al brief**: la personalidad manda. Ninguna dirección contradice los
    adjetivos del usuario (nada de stickers en una fintech seria, nada de negro industrial en
    una app de salud mental juvenil). Al menos una es la apuesta segura para su sector y otra
-   se arriesga un poco más.
+   se arriesga un poco más. Ojo con la "apuesta segura" de lo serio (papel claro + hero dividido +
+   columnas + app clara): en la prueba de variedad salió recomendada para una fintech **y**
+   para una app de salud, y las dos landings se parecieron. Si la recomiendas, cambia al menos
+   el hero o el bento respecto a esa receta.
 3. **Nunca la plantilla completa**: ninguna dirección es P1 + Inter + H1 + B1 + F1 + C1 +
    vidrio + píldora. Las variantes de la plantilla se pueden usar sueltas, no todas juntas.
 4. **Contraste desde la propuesta**: cada paleta trae su relación de contraste medida; si el

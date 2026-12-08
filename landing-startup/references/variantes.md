@@ -33,6 +33,10 @@ borra el que no uses.
   dirección lo pide, pero no todas juntas (`revisar-plantilla.cjs` marca ✗).
 - Si el usuario ya tiene otras landings hechas con esta skill, compáralas
   (`revisar-plantilla.cjs mi-landing --contra otra-landing`) y no repitas más de 3 filas.
+- La receta "seria" más tentadora es P3 + H2 + B2 + C2 (papel, dividido, columnas, app
+  clara). Funciona, pero en la prueba de variedad salió para una fintech y para una app de
+  salud y se parecieron demasiado: si la usas, cambia al menos el hero o el bento (H4 o H3 en
+  papel, B3 mosaico con tarjetas de contorno…).
 - La personalidad manda: no elijas por novedad. Una fintech seria con stickers inclinados está
   mal aunque sea distinta.
 
@@ -247,7 +251,9 @@ esquinas inferiores. Expresivo, de consumo, juguetón o emocional. Mismo HTML qu
 El nombre de la marca ocupa todo el ancho al pie del hero, como un letrero; el texto queda
 arriba a la izquierda y el celular arriba del nombre, a la derecha, encimado. Industrial,
 deportivo, de marca fuerte. Mismo HTML que H2, más el nombre al final de `hero__content`
-(`--letras` = número de letras del nombre, para que quepa en una línea):
+(`--letras` = número de letras del nombre, para que quepa en una línea; `--ancho-letra` es el
+ancho medio de una letra en `em`: .62 sirve para grotescas normales, sube a .8–.95 con fuentes
+anchas o en mayúsculas, como T4 a 125 %, y revisa a 1440 y 375 px que no se corte):
 
 ```html
   <p class="hero__giant" aria-hidden="true" style="--letras: 6">ferrum</p>
@@ -265,7 +271,7 @@ deportivo, de marca fuerte. Mismo HTML que H2, más el nombre al final de `hero_
 .hero--sangre .hero__giant {
   font-family: var(--font-display); font-weight: var(--w-display); text-transform: var(--case-display);
   letter-spacing: -.05em; line-height: .78; white-space: nowrap;
-  font-size: calc(94vw / (var(--letras, 6) * .62)); margin: 0 0 -.04em -.05em;
+  font-size: calc(94vw / (var(--letras, 6) * var(--ancho-letra, .62))); margin: 0 0 -.04em -.05em;
 }
 @media (min-width: 960px) {
   .hero--sangre .hero__content { grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; min-height: calc(100svh - 7rem); padding: 0 3rem; }
