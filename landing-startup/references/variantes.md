@@ -77,6 +77,9 @@ Ejemplo P3 (papel con azul tinta):
 }
 /* P3: el video del hero oscurece en vez de aclarar */
 .bgvideo--hero .bgvideo__media { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.1); opacity: .14; }
+/* P3: la nav flotante pasa por encima de las frases (video oscuro): fondo casi opaco para que
+   su texto oscuro se siga leyendo */
+.nav--floating .nav__pill { background: color-mix(in srgb, var(--bg) 88%, transparent); }
 ```
 
 Las frases fijadas siempre llevan texto claro sobre el video oscurecido (la plantilla ya fuerza
@@ -124,6 +127,7 @@ Las serifas (T1, T2, T5) se ven mejor con `--w-display` de 400–600: con 800 se
 ## 3. Forma: tarjetas y botones
 
 Se activan con una clase en `<body>` (la lee el chequeo): `<body class="tarjetas--solidas botones--recto">`.
+Los diálogos (`.dlg__card`) quedan fuera a propósito: son paneles oscuros en cualquier estilo.
 Los radios van en `--radius-card` y `--radius-btn`.
 
 | Tarjetas | Para | Radio típico |
@@ -141,9 +145,9 @@ Los radios van en `--radius-card` y `--radius-btn`.
 | `botones--subrayado` (solo el secundario) | editorial | — |
 
 ```css
-.tarjetas--solidas .glass { background: var(--card, rgb(var(--fg) / .07)); border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.tarjetas--contorno .glass { background: transparent; border: 1px solid rgb(var(--fg) / .28); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.tarjetas--dura .glass { background: var(--card, rgb(var(--fg) / .06)); border: 2px solid rgb(var(--fg)); box-shadow: 6px 6px 0 rgb(var(--fg)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tarjetas--solidas .glass:not(.dlg__card) { background: var(--card, rgb(var(--fg) / .07)); border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tarjetas--contorno .glass:not(.dlg__card) { background: transparent; border: 1px solid rgb(var(--fg) / .28); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tarjetas--dura .glass:not(.dlg__card) { background: var(--card, rgb(var(--fg) / .06)); border: 2px solid rgb(var(--fg)); box-shadow: 6px 6px 0 rgb(var(--fg)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (hover: hover) {
   .tarjetas--solidas .glass.card:hover, .tarjetas--contorno .glass.card:hover { background: var(--card-hover, rgb(var(--fg) / .1)); box-shadow: none; }
   .tarjetas--dura .glass.card:hover { box-shadow: 10px 10px 0 rgb(var(--fg)); }
